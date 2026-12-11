@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07131d" />
+    <meta
+      name="description"
+      content="Instalator Cardputer Music — odtwarzacz MP3 na M5Stack Cardputer ADV z serwerem na Raspberry Pi."
+    />
+    <title>Cardputer Music — instalator firmware</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2307131d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%2335d4f4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2307131d'/%3E%3C/svg%3E"
+    />
+    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07131d;
+        --panel: #0e202b;
+        --panel2: #142e3c;
+        --line: #244251;
+        --text: #e8f4fa;
+        --muted: #7fa3b3;
+        --accent: #35d4f4;
+        --accent2: #00bde8;
+        --good: #4ade80;
+        --warn: #fbbf24;
+        --bad: #fb7185;
+        font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(1000px 620px at 108% -12%, rgba(53, 212, 244, 0.18), transparent 62%),
+          radial-gradient(760px 480px at -12% 108%, rgba(74, 222, 128, 0.1), transparent 62%),
+          var(--bg);
+        min-height: 100vh;
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 26px 20px 60px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 44px;
+      }
+      .disc {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        position: relative;
+        flex: none;
+        background: radial-gradient(circle at 35% 30%, #6ee8ff, #0b6d86 58%, #062a35);
+        box-shadow: 0 0 0 6px rgba(53, 212, 244, 0.1);
+      }
+      .disc::after {
+        content: "";
+        position: absolute;
+        inset: 15px;
+        border-radius: 50%;
+        background: var(--bg);
+        box-shadow: 0 0 0 3px rgba(53, 212, 244, 0.35);
+      }
+      header strong {
+        display: block;
+        font-size: 1.08rem;
+        letter-spacing: 0.02em;
+      }
+      header span {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 40px;
+        align-items: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(53, 212, 244, 0.35);
+        background: rgba(53, 212, 244, 0.08);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 16px 0 14px;
+        font-size: clamp(2.2rem, 4.8vw, 3.35rem);
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .lead {
+        margin: 0 0 24px;
+        color: var(--muted);
+        max-width: 46ch;
+      }
+      .install-card {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(20, 46, 60, 0.95), rgba(14, 32, 43, 0.98));
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      esp-web-install-button {
+        display: block;
+      }
+      esp-web-install-button::part(button) {
+        width: 100%;
+        padding: 15px 20px;
+        border: 0;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #35d4f4, #00bde8);
+        color: #04131a;
+        font: 800 1.05rem system-ui, sans-serif;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(53, 212, 244, 0.25);
+        transition: filter 0.15s, transform 0.15s;
+      }
+      esp-web-install-button::part(button):hover {
+        filter: brightness(1.07);
+        transform: translateY(-1px);
+      }
+      .install-card p {
+        margin: 13px 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .note {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        padding: 11px 13px;
+        border-radius: 10px;
+        background: rgba(7, 19, 29, 0.55);
+        border: 1px dashed var(--line);
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .note b {
+        color: var(--text);
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      .badges span {
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(20, 46, 60, 0.45);
+      }
+
+      /* Device mock-up (portrait 135 x 240) */
+      .device-wrap {
+        display: flex;
+        justify-content: center;
+      }
+      .device {
+        width: min(300px, 100%);
+        padding: 12px 12px 10px;
+        border-radius: 24px;
+        background: #101d26;
+        border: 1px solid #315061;
+        box-shadow:
+          0 40px 90px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        transform: rotate(-1deg);
+      }
+      .screen {
+        position: relative;
+        aspect-ratio: 135 / 240;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #07131d;
+        border: 1px solid #2b4a5a;
+        box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.65);
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        display: flex;
+        flex-direction: column;
+      }
+      .sbar {
+        display: flex;
+        align-items: center;
+        height: 7.5%;
+        padding: 0 4%;
+        background: #0e202b;
+        border-bottom: 1px solid #244251;
+        font-size: clamp(5px, 1.5vw, 8px);
+        color: #e8f4fa;
+        flex: none;
+      }
+      .sbar .brand {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        letter-spacing: 0.04em;
+      }
+      .sbar .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #35d4f4;
+        box-shadow: inset 0 0 0 2px #0e202b;
+      }
+      .sbar .brand b {
+        color: #35d4f4;
+      }
+      .sbar .brand span {
+        color: #7fa3b3;
+      }
+      .sbar .right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #c9dde6;
+      }
+      .sig {
+        color: #35d4f4;
+        letter-spacing: -1px;
+      }
+      .now {
+        display: flex;
+        justify-content: space-between;
+        padding: 3% 6% 0;
+        color: #7fa3b3;
+        font-size: clamp(4.5px, 1.4vw, 7px);
+        letter-spacing: 0.06em;
+        flex: none;
+      }
+      .now b {
+        color: #35d4f4;
+        font-weight: 400;
+      }
+      .vinyl {
+        width: 44%;
+        margin: 3% auto 2%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          repeating-radial-gradient(circle, #16232d 0 3px, #1d2f3b 3px 5px),
+          #142e3c;
+        border: 1px solid #355463;
+        box-shadow: 0 0 20px rgba(53, 212, 244, 0.18);
+        position: relative;
+        animation: spin 7s linear infinite;
+        flex: none;
+      }
+      .vinyl::before {
+        content: "";
+        position: absolute;
+        inset: 33%;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, #5ce4ff, #0a6c84);
+        border: 3px solid #08202a;
+      }
+      .vinyl::after {
+        content: "";
+        position: absolute;
+        inset: 47%;
+        border-radius: 50%;
+        background: #07131d;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .title {
+        margin: 1% 5% 0;
+        text-align: center;
+        color: #e8f4fa;
+        font-family: system-ui, sans-serif;
+        font-weight: 800;
+        font-size: clamp(10px, 3.5vw, 18px);
+        line-height: 1.1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: none;
+      }
+      .album {
+        margin: 1% 6% 0;
+        text-align: center;
+        color: #7fa3b3;
+        font-size: clamp(5px, 1.5vw, 8px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: none;
+      }
+      .progress {
+        margin: 4% 6% 0;
+        height: clamp(3px, 1vw, 5px);
+        border-radius: 99px;
+        background: #142e3c;
+        overflow: hidden;
+        flex: none;
+      }
+      .progress i {
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: 99px;
+        background: #35d4f4;
+        box-shadow: 0 0 10px rgba(53, 212, 244, 0.6);
+      }
+      .times {
+        display: flex;
+        justify-content: space-between;
+        margin: 1.5% 6% 0;
+        color: #7fa3b3;
+        font-size: clamp(4.5px, 1.4vw, 7px);
+        flex: none;
+      }
+      .state {
+        display: flex;
+        align-items: center;
+        gap: 5%;
+        margin: 3% 6% 0;
+        color: #4ade80;
+        font-size: clamp(4.5px, 1.4vw, 7px);
+        flex: none;
+      }
+      .state .tri {
+        width: 0;
+        height: 0;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        border-left: 6px solid #4ade80;
+      }
+      .state .meter {
+        margin-left: auto;
+        width: 16%;
+        height: clamp(3px, 0.9vw, 5px);
+        border-radius: 99px;
+        background: #142e3c;
+        position: relative;
+      }
+      .state .meter::after {
+        content: "";
+        position: absolute;
+        inset: 0 30% 0 0;
+        border-radius: 99px;
+        background: #35d4f4;
+      }
+      .eq {
+        display: flex;
+        align-items: flex-end;
+        gap: 2.5%;
+        height: 9%;
+        margin: auto 6% 2%;
+        flex: none;
+      }
+      .eq i {
+        flex: 1;
+        min-height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, #4ade80, #35d4f4);
+        animation: bounce 0.9s ease-in-out infinite alternate;
+      }
+      .eq i:nth-child(2n) {
+        animation-duration: 0.65s;
+      }
+      .eq i:nth-child(3n) {
+        animation-duration: 1.15s;
+      }
+      .eq i:nth-child(4n) {
+        animation-duration: 0.78s;
+      }
+      .eq i:nth-child(5n) {
+        animation-duration: 1.32s;
+      }
+      @keyframes bounce {
+        from {
+          height: 14%;
+        }
+        to {
+          height: 100%;
+        }
+      }
+      .hints {
+        height: 7.5%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0e202b;
+        border-top: 1px solid #244251;
+        color: #526f7d;
+        font-size: clamp(4.2px, 1.3vw, 6.5px);
+        white-space: nowrap;
+        overflow: hidden;
+        flex: none;
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(14, 1fr);
+        gap: 3px;
+        margin-top: 8px;
+        padding: 6px 4px 3px;
+      }
+      .keys i {
+        aspect-ratio: 1.35;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #263c49, #182b36);
+        border: 1px solid #1e3541;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      .keys i:nth-child(14n + 14) {
+        background: linear-gradient(180deg, #37505f, #203641);
+      }
+
+      section {
+        margin-top: 64px;
+      }
+      h2 {
+        font-size: 1.4rem;
+        letter-spacing: -0.01em;
+        margin: 0 0 6px;
+      }
+      .section-lead {
+        color: var(--muted);
+        margin: 0 0 22px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .step {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(14, 32, 43, 0.72);
+      }
+      .step .num {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        background: rgba(53, 212, 244, 0.12);
+        border: 1px solid rgba(53, 212, 244, 0.35);
+        color: var(--accent);
+        font-weight: 800;
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+      }
+      .step h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .step p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .step code,
+      .note code,
+      p code,
+      li code {
+        color: #8deaff;
+        background: rgba(53, 212, 244, 0.07);
+        padding: 1px 5px;
+        border-radius: 5px;
+        font-size: 0.86em;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .control {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 11px;
+        border: 1px solid var(--line);
+        background: rgba(20, 46, 60, 0.45);
+        font-size: 0.88rem;
+      }
+      .control kbd {
+        flex: none;
+        min-width: 34px;
+        text-align: center;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid #3b5a6a;
+        background: #0a1a23;
+        box-shadow: 0 2px 0 #06121a;
+        color: var(--text);
+        font: 700 0.76rem ui-monospace, Consolas, monospace;
+      }
+      .control span {
+        color: var(--muted);
+      }
+      details {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(14, 32, 43, 0.6);
+        padding: 14px 16px;
+        margin-top: 10px;
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      details p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      footer {
+        margin-top: 64px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--muted);
+        font-size: 0.8rem;
+        flex-wrap: wrap;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      @media (max-width: 840px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        .device-wrap {
+          order: -1;
+        }
+        .device {
+          width: min(260px, 78%);
+          transform: none;
+        }
+        .steps,
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .wrap {
+          padding-top: 20px;
+        }
+        .steps,
+        .controls {
+          grid-template-columns: 1fr;
+        }
+        header {
+          margin-bottom: 28px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="disc" aria-hidden="true"></div>
+        <div>
+          <strong>Cardputer Music</strong>
+          <span>M5Stack Cardputer ADV · ESP32-S3</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" style="margin-top: 0">
+          <div>
+            <span class="eyebrow">Instalator firmware</span>
+            <h1>Twoja muzyka<br />w kieszeni. <em>Bez kabla.</em></h1>
+            <p class="lead">
+              Wgraj odtwarzacz MP3 na Cardputera i streamuj bibliotekę z Raspberry Pi przez lokalne Wi-Fi.
+              Pełny ekran: animowana playlista, VU-meter, losowe podświetlenie RGB, sterowanie z klawiatury
+              i konfiguracja przez telefon.
+            </p>
+
+            <div class="install-card">
+              <esp-web-install-button manifest="manifest.json">
+                <button slot="activate">Zainstaluj Cardputer Music</button>
+                <span slot="unsupported">Otwórz tę stronę w aktualnym Chrome lub Edge.</span>
+                <span slot="not-allowed">Przeglądarka wymaga bezpiecznej strony HTTPS.</span>
+              </esp-web-install-button>
+              <p>
+                Podłącz Cardputera przewodem USB-C <b>obsługującym dane</b>, wybierz port w oknie
+                przeglądarki i poczekaj na zakończenie zapisu.
+              </p>
+              <div class="badges">
+                <span>Chrome / Edge</span>
+                <span>Web Serial</span>
+                <span>bez PlatformIO</span>
+                <span>RGB LED</span>
+                <span>ESP32-S3 · 8 MB</span>
+              </div>
+            </div>
+
+            <div class="note" style="margin-top: 14px">
+              <span aria-hidden="true">ⓘ</span>
+              <span>Instalacja zastępuje dotychczasowy firmware. Ustawienia Wi-Fi są przechowywane na urządzeniu i nie są częścią publicznego obrazu.</span>
+            </div>
+          </div>
+
+          <div class="device-wrap" aria-hidden="true">
+            <div class="device">
+              <div class="screen">
+                <div class="sbar">
+                  <span class="brand"><span class="dot"></span><span>CP</span> <b>MUSIC</b></span>
+                  <span class="right"><span class="sig">▂▄▆</span><span>88</span></span>
+                </div>
+                <div class="now"><span>TERAZ GRA</span><b>01/12</b></div>
+                <div class="vinyl"></div>
+                <div class="title">Midnight City</div>
+                <div class="album">Random Access Memories</div>
+                <div class="progress"><i></i></div>
+                <div class="times"><span>01:24</span><span>42%</span></div>
+                <div class="state"><span class="tri"></span><span>ODTWARZANIE</span><span class="meter"></span></div>
+                <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="hints">TAB lista&nbsp;&nbsp; Fn&lt;&gt; glos</div>
+              </div>
+              <div class="keys"></div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Od zera do pierwszego utworu</h2>
+          <p class="section-lead">Trzy kroki, około dwóch minut — bez kompilowania i bez instalowania sterowników.</p>
+          <div class="steps">
+            <div class="step">
+              <div class="num">1</div>
+              <h3>Wgraj firmware</h3>
+              <p>Użyj przycisku powyżej w Chrome lub Edge. Po zapisie urządzenie uruchomi się ponownie.</p>
+            </div>
+            <div class="step">
+              <div class="num">2</div>
+              <h3>Podaj Wi-Fi i serwer</h3>
+              <p>
+                Połącz się z siecią <code>Cardputer-Music</code> (hasło <code>musicsetup</code>) i otwórz
+                <code>http://192.168.4.1</code>. Możesz też wpisać dane na klawiaturze Cardputera.
+              </p>
+            </div>
+            <div class="step">
+              <div class="num">3</div>
+              <h3>Słuchaj</h3>
+              <p>
+                Uruchom <code>music_server.py</code> na Raspberry Pi, wrzuć MP3 do <code>~/Music</code> i wciśnij
+                <kbd>Enter</kbd> na Cardputerze.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Sterowanie</h2>
+          <p class="section-lead">Wszystko z 56-klawiszowej klawiatury. Podpowiedzi są też na ekranie.</p>
+          <div class="controls">
+            <div class="control"><kbd>Enter</kbd><span>odtwarzaj / zatrzymaj</span></div>
+            <div class="control"><kbd>Bksp</kbd><span>zatrzymaj</span></div>
+            <div class="control"><kbd>Tab</kbd><span>playlista</span></div>
+            <div class="control"><kbd>Fn ↑↓</kbd><span>poprzedni / następny</span></div>
+            <div class="control"><kbd>Fn ←→</kbd><span>głośność</span></div>
+            <div class="control"><kbd>M</kbd><span>wycisz</span></div>
+            <div class="control"><kbd>R</kbd><span>odśwież playlistę</span></div>
+            <div class="control"><kbd>C</kbd><span>ustawienia Wi-Fi</span></div>
+            <div class="control"><kbd>H</kbd><span>pomoc na ekranie</span></div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Serwer na Raspberry Pi</h2>
+          <p class="section-lead">
+            Serwer nie wymaga dodatkowych pakietów Pythona. Ma też własną stronę z odtwarzaczem w przeglądarce.
+          </p>
+          <div class="note">
+            <span aria-hidden="true">⌘</span>
+            <span>
+              <b>Instalacja:</b> skopiuj katalog <code>server</code> na Pi i uruchom
+              <code>bash install-on-rpi.sh</code>. Usługa <code>cardputer-music</code> wystartuje automatycznie.
+              MP3 wrzucaj do <code>~/Music</code>.
+            </span>
+          </div>
+        </section>
+
+        <section>
+          <h2>Problemy?</h2>
+          <details>
+            <summary>Przeglądarka nie widzi Cardputera</summary>
+            <p>
+              Najczęstsza przyczyna to przewód USB-C tylko do ładowania. Podmień kabel na taki, który przesyła dane,
+              i sprawdź, czy urządzenie pojawia się w menedżerze urządzeń / jako port COM.
+            </p>
+          </details>
+          <details>
+            <summary>Po instalacji nie ma sieci Cardputer-Music</summary>
+            <p>
+              Punkt dostępu uruchamia się tylko wtedy, gdy urządzenie nie ma zapisanych danych Wi-Fi lub nie może
+              ich użyć. Włącz ponownie Cardputera, a jeśli problem wraca — wgraj obraz jeszcze raz i podaj dane
+              w formularzu.
+            </p>
+          </details>
+          <details>
+            <summary>Gra, ale nie ma dźwięku</summary>
+            <p>
+              Sprawdź głośność klawiszami <kbd>Fn ←→</kbd> i czy nie jest włączone wyciszenie (<kbd>M</kbd>).
+              Upewnij się też, że serwer odpowiada pod adresem widocznym na ekranie błędu.
+            </p>
+          </details>
+          <details>
+            <summary>Serwer nie odpowiada</summary>
+            <p>
+              Otwórz <code>http://ADRES_PI:8080/api/health</code> na telefonie w tej samej sieci. Jeśli strona nie
+              działa, sprawdź usługę: <code>sudo systemctl status cardputer-music</code>.
+            </p>
+          </details>
+        </section>
+      </main>
+
+      <footer>
+        <span>Cardputer Music <b>1.1.0</b> · nieoficjalny projekt hobbystyczny</span>
+        <span>ESP Web Tools · GitHub Pages</span>
+      </footer>
+    </div>
+
+    <script>
+      const keys = document.querySelector(".keys");
+      if (keys) {
+        for (let i = 0; i < 56; i++) keys.appendChild(document.createElement("i"));
+      }
+    </script>
+  </body>
+</html>
