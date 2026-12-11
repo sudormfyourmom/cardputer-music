@@ -39,15 +39,12 @@ constexpr uint16_t bad = rgb(251, 113, 133);
 }  // namespace Theme
 
 namespace Layout {
-constexpr int width = 135;
-constexpr int height = 240;
+constexpr int width = 240;
+constexpr int height = 135;
 constexpr int statusHeight = 18;
-constexpr int footerY = 222;
-constexpr int margin = 8;
-constexpr int contentWidth = width - 2 * margin;
-constexpr int vinylCx = 67;
-constexpr int vinylCy = 70;
-constexpr int vinylRadius = 30;
+constexpr int footerY = 121;
+constexpr int playerInfoX = 80;
+constexpr int playerInfoWidth = 152;
 }  // namespace Layout
 
 const lgfx::IFont* const kFontTiny = &fonts::Font0;
@@ -300,10 +297,8 @@ bool batteryCharging = false;
 float vuLevels[8] = {};
 const float kVuShape[8] = {0.55f, 0.78f, 1.00f, 0.72f, 0.94f, 0.68f, 0.86f, 0.60f};
 
-// Ambient RGB LED: a random hue drifts slowly, breathes, and reacts to the
-// audio level. The same colour is reused as the UI highlight so the screen
-// and the light always match.
-uint16_t ambientColor = Theme::accent;
+// Ambient RGB LED: a random hue drifts slowly, breathes and reacts to the
+// audio level. It stays independent from the screen palette.
 float ledHue = 190.0f;
 float ledHueTarget = 190.0f;
 float ledSat = 0.85f;
@@ -469,26 +464,6 @@ uint8_t clampVolume(int value) {
   return static_cast<uint8_t>(value);
 }
 
-void textCentered(const String& value, int y, uint16_t fg, uint16_t bgColor,
-                  const lgfx::IFont* font = kFontTiny) {
-  textAt(value, (Layout::width - textW(value, font)) / 2, y, fg, bgColor, font);
-}
-
-uint16_t mix565(uint16_t a, uint16_t b, float t) {
-  if (t < 0.0f) t = 0.0f;
-  if (t > 1.0f) t = 1.0f;
-  const int ar = (a >> 11) & 0x1F;
-  const int ag = (a >> 5) & 0x3F;
-  const int ab = a & 0x1F;
-  const int br = (b >> 11) & 0x1F;
-  const int bg = (b >> 5) & 0x3F;
-  const int bb = b & 0x1F;
-  const int r = static_cast<int>(ar + (br - ar) * t + 0.5f);
-  const int g = static_cast<int>(ag + (bg - ag) * t + 0.5f);
-  const int bl = static_cast<int>(ab + (bb - ab) * t + 0.5f);
-  return static_cast<uint16_t>((r << 11) | (g << 5) | bl);
-}
-
 void hsvToRgb(float hue, float sat, float val, uint8_t& red, uint8_t& green, uint8_t& blue) {
   hue = fmodf(hue, 360.0f);
   if (hue < 0.0f) hue += 360.0f;
@@ -514,14 +489,6 @@ void hsvToRgb(float hue, float sat, float val, uint8_t& red, uint8_t& green, uin
   red = static_cast<uint8_t>((r + m) * 255.0f);
   green = static_cast<uint8_t>((g + m) * 255.0f);
   blue = static_cast<uint8_t>((b + m) * 255.0f);
-}
-
-uint16_t hsv565(float hue, float sat, float val) {
-  uint8_t red = 0;
-  uint8_t green = 0;
-  uint8_t blue = 0;
-  hsvToRgb(hue, sat, val, red, green, blue);
-  return Theme::rgb(red, green, blue);
 }
 
 void pickAmbientTarget() {
@@ -570,7 +537,6 @@ void updateAmbientLed(bool force = false) {
   uint8_t blue = 0;
   hsvToRgb(ledHue, ledSat, ledValue, red, green, blue);
   M5.Led.setAllColor(red, green, blue);
-  ambientColor = hsv565(ledHue, 0.72f, 0.98f);
 }
 
 // ---------------------------------------------------------------------------
@@ -616,29 +582,29 @@ void drawStatusBar() {
   display.fillRect(0, 0, Layout::width, Layout::statusHeight, Theme::panel);
   display.drawLine(0, Layout::statusHeight - 1, Layout::width - 1, Layout::statusHeight - 1, Theme::border);
 
-  display.fillCircle(9, 9, 4, ambientColor);
-  display.fillCircle(9, 9, 1, Theme::panel);
-  textAt("CP", 16, 5, Theme::muted, Theme::panel, kFontTiny);
-  textAt("MUSIC", 31, 5, Theme::text, Theme::panel, kFontTiny);
+  display.fillCircle(10, 9, 4, Theme::accent);
+  display.fillCircle(10, 9, 1, Theme::panel);
+  textAt("CARDPUTER", 17, 5, Theme::text, Theme::panel, kFontTiny);
+  textAt("MUSIC", 73, 5, Theme::accent, Theme::panel, kFontTiny);
 
   const bool apMode = WiFi.getMode() == WIFI_AP;
   const bool connected = WiFi.status() == WL_CONNECTED;
   if (apMode) {
-    textAt("AP", 78, 5, ambientColor, Theme::panel, kFontTiny);
+    textAt("AP", 177, 5, Theme::accent, Theme::panel, kFontTiny);
   } else {
     int bars = 0;
     if (connected) {
       const int rssi = WiFi.RSSI();
       bars = rssi > -55 ? 4 : (rssi > -65 ? 3 : (rssi > -75 ? 2 : 1));
     }
-    drawWifiBars(78, 5, connected, bars);
+    drawWifiBars(178, 5, connected, bars);
   }
 
   if (batteryLevel >= 0) {
-    drawBatteryIcon(99, 5, batteryLevel, batteryCharging);
-    const String percentage = String(static_cast<int>(batteryLevel));
+    drawBatteryIcon(198, 5, batteryLevel, batteryCharging);
+    String percentage = String(static_cast<int>(batteryLevel)) + "%";
     const uint16_t color = batteryLevel <= 15 ? Theme::bad : (batteryLevel <= 35 ? Theme::warn : Theme::text);
-    textAt(percentage, 116, 5, color, Theme::panel, kFontTiny);
+    textAt(percentage, 217, 5, color, Theme::panel, kFontTiny);
   }
 }
 
@@ -667,115 +633,93 @@ float currentProgress() {
 
 void drawVinyl(int cx, int cy, int radius, uint32_t now) {
   auto& display = M5Cardputer.Display;
-  const int halo = radius + 11;
-
-  // Soft ambient halo. Concentric circles fake a radial gradient and pull the
-  // latest random LED colour into the screen.
-  display.fillRect(cx - halo, cy - halo, halo * 2 + 1, halo * 2 + 1, Theme::bg);
-  for (int ring = 10; ring >= 1; --ring) {
-    const float strength = 0.035f * static_cast<float>(11 - ring);
-    display.fillCircle(cx, cy, radius + ring, mix565(Theme::bg, ambientColor, strength));
-  }
-
+  display.fillRect(cx - radius - 2, cy - radius - 2, radius * 2 + 4, radius * 2 + 4, Theme::bg);
   display.fillCircle(cx, cy, radius, Theme::panelAlt);
-  display.drawCircle(cx, cy, radius, mix565(Theme::bg, ambientColor, 0.28f));
+  display.drawCircle(cx, cy, radius, Theme::border);
   display.drawCircle(cx, cy, radius - 3, Theme::panel);
-  display.drawCircle(cx, cy, radius - 7, Theme::border);
-  display.drawCircle(cx, cy, radius - 11, Theme::panel);
+  display.drawCircle(cx, cy, radius - 6, Theme::border);
+  display.drawCircle(cx, cy, radius - 10, Theme::panel);
 
-  const float angle = static_cast<float>((now / 16) % 360);
-  display.drawArc(cx, cy, radius - 1, radius, angle, angle + 62, ambientColor);
-  display.drawArc(cx, cy, radius - 7, radius - 6, angle + 150, angle + 205,
-                  mix565(Theme::bg, ambientColor, 0.42f));
+  const float angle = static_cast<float>((now / 18) % 360);
+  display.drawArc(cx, cy, radius - 2, radius - 1, angle, angle + 65, Theme::accentDim);
+  display.drawArc(cx, cy, radius - 8, radius - 7, angle + 160, angle + 215, Theme::dim);
 
-  display.fillCircle(cx, cy, 10, ambientColor);
-  display.fillCircle(cx, cy, 7, mix565(Theme::bg, ambientColor, 0.35f));
-  display.fillCircle(cx, cy, 2, Theme::bg);
+  display.fillCircle(cx, cy, 11, Theme::accent);
+  display.fillCircle(cx, cy, 8, Theme::accentDark);
+  display.fillCircle(cx, cy, 2, Theme::panel);
 }
 
 void drawVuMeter(uint32_t now) {
   auto& display = M5Cardputer.Display;
-  display.fillRect(6, 189, 123, 27, Theme::bg);
+  display.fillRect(8, 92, 66, 28, Theme::bg);
   const bool active = mp3 != nullptr && mp3->isRunning();
   const float level = (active && audioOutput) ? (audioOutput->level() / 100.0f) : 0.0f;
-  const int baseY = 213;
+  const int baseY = 118;
   for (int i = 0; i < 8; ++i) {
     const float wave = 0.72f + 0.28f * sinf(now * 0.006f + i * 0.9f);
     const float target = level * kVuShape[i] * wave;
     vuLevels[i] += (target - vuLevels[i]) * 0.32f;
     if (vuLevels[i] < 0.0f) vuLevels[i] = 0.0f;
-    const int height = 2 + static_cast<int>(vuLevels[i] * 20.0f);
-    uint16_t color = mix565(Theme::panelAlt, ambientColor, 0.35f + vuLevels[i] * 0.65f);
-    if (vuLevels[i] > 0.78f) color = mix565(Theme::warn, Theme::bad, 0.35f);
-    display.fillRoundRect(8 + i * 15, baseY - height, 11, height, 3, color);
+    int height = 2 + static_cast<int>(vuLevels[i] * 22.0f);
+    const uint16_t color = vuLevels[i] > 0.75f ? Theme::bad : (vuLevels[i] > 0.45f ? Theme::warn : Theme::accent);
+    display.fillRoundRect(8 + i * 8, baseY - height, 6, height, 2, color);
   }
 }
 
 void drawTitle() {
   auto& display = M5Cardputer.Display;
-  display.fillRect(4, 111, 127, 32, Theme::bg);
-
+  display.fillRect(Layout::playerInfoX, 29, Layout::playerInfoWidth, 19, Theme::bg);
   const String title = tracks.empty() ? String("Brak utworow") : toAscii(tracks[selectedTrack].title);
   display.setFont(kFontBold);
   display.setTextColor(Theme::text, Theme::bg);
-  display.setClipRect(4, 112, 127, 16);
+  display.setClipRect(Layout::playerInfoX, 30, Layout::playerInfoWidth, 18);
   const int width = display.textWidth(title);
-  if (width <= 127) {
-    display.setCursor((Layout::width - width) / 2, 112);
+  if (width <= Layout::playerInfoWidth) {
+    display.setCursor(Layout::playerInfoX, 30);
     display.print(title);
   } else {
-    const int gap = 26;
-    const int offset = static_cast<int>((millis() / 30) % static_cast<uint32_t>(width + gap));
-    display.setCursor(6 - offset, 112);
+    const int gap = 24;
+    const int offset = static_cast<int>((millis() / 32) % static_cast<uint32_t>(width + gap));
+    display.setCursor(Layout::playerInfoX - offset, 30);
     display.print(title);
-    display.setCursor(6 - offset + width + gap, 112);
+    display.setCursor(Layout::playerInfoX - offset + width + gap, 30);
     display.print(title);
   }
   display.clearClipRect();
-
-  String album = tracks.empty() ? String("Dodaj MP3 do ~/Music")
-                                : (tracks[selectedTrack].album.length()
-                                       ? toAscii(tracks[selectedTrack].album)
-                                       : String("Biblioteka lokalna"));
-  album = ellipsize(album, 121, kFontTiny);
-  textCentered(album, 129, Theme::muted, Theme::bg, kFontTiny);
 }
 
 void drawProgressAndState() {
   auto& display = M5Cardputer.Display;
-  display.fillRect(4, 143, 127, 44, Theme::bg);
+  display.fillRect(Layout::playerInfoX, 70, Layout::playerInfoWidth, 48, Theme::bg);
 
   const float progress = currentProgress();
-  display.fillRoundRect(8, 145, 119, 6, 3, Theme::panelAlt);
-  const int fillWidth = static_cast<int>(119 * progress);
-  if (fillWidth > 1) display.fillRoundRect(8, 145, fillWidth, 6, 3, ambientColor);
-  if (progress > 0.0f) {
-    const int knobX = 8 + static_cast<int>(118 * progress);
-    display.fillCircle(knobX, 148, 3, Theme::text);
-  }
+  display.fillRoundRect(Layout::playerInfoX, 73, Layout::playerInfoWidth, 6, 3, Theme::panelAlt);
+  const int fillWidth = static_cast<int>(Layout::playerInfoWidth * progress);
+  if (fillWidth > 1) display.fillRoundRect(Layout::playerInfoX, 73, fillWidth, 6, 3, Theme::accent);
+  display.fillCircle(Layout::playerInfoX + static_cast<int>((Layout::playerInfoWidth - 1) * progress), 76, 3,
+                     Theme::text);
 
   const uint32_t elapsed = (mp3 != nullptr && trackStartedMs != 0) ? (millis() - trackStartedMs) / 1000 : 0;
-  textAt(formatTime(elapsed), 8, 154, Theme::muted, Theme::bg, kFontTiny);
+  textAt(formatTime(elapsed), Layout::playerInfoX, 84, Theme::muted, Theme::bg, kFontTiny);
   const String percentage = String(static_cast<int>(progress * 100.0f)) + "%";
-  textAt(percentage, Layout::width - 8 - textW(percentage, kFontTiny), 154,
+  textAt(percentage, Layout::playerInfoX + Layout::playerInfoWidth - textW(percentage, kFontTiny), 84,
          Theme::muted, Theme::bg, kFontTiny);
 
   const bool playing = mp3 != nullptr && mp3->isRunning();
   if (playing) {
-    display.fillTriangle(8, 169, 8, 180, 19, 174, Theme::good);
-    textAt("ODTWARZANIE", 23, 171, Theme::good, Theme::bg, kFontTiny);
+    display.fillTriangle(80, 101, 80, 111, 91, 106, Theme::good);
+    textAt("ODTWARZANIE", 96, 102, Theme::good, Theme::bg, kFontTiny);
   } else {
-    display.fillRoundRect(8, 170, 10, 10, 2, Theme::muted);
-    textAt(tracks.empty() ? String("BRAK PLIKOW") : String("ZATRZYMANO"), 23, 171, Theme::muted, Theme::bg,
-           kFontTiny);
+    display.fillRect(80, 102, 9, 9, Theme::muted);
+    textAt(tracks.empty() ? "BRAK PLIKOW" : "ZATRZYMANO", 96, 102, Theme::muted, Theme::bg, kFontTiny);
   }
 
   const uint8_t volume = muted ? 0 : speakerVolume;
-  drawSpeakerIcon(98, 169, volume, muted ? Theme::dim : Theme::muted);
-  display.fillRoundRect(114, 172, 13, 4, 2, Theme::panelAlt);
-  const int volumeWidth = (volume * 13) / 255;
+  drawSpeakerIcon(162, 101, volume, muted ? Theme::dim : Theme::muted);
+  display.fillRoundRect(176, 104, 56, 6, 3, Theme::panelAlt);
+  const int volumeWidth = (volume * 56) / 255;
   if (volumeWidth > 1) {
-    display.fillRoundRect(114, 172, volumeWidth, 4, 2, muted ? Theme::dim : ambientColor);
+    display.fillRoundRect(176, 104, volumeWidth, 6, 3, muted ? Theme::dim : Theme::accent);
   }
 }
 
@@ -784,26 +728,26 @@ void drawOverlays() {
   const uint32_t now = millis();
 
   if (toastUntil != 0 && static_cast<int32_t>(toastUntil - now) > 0) {
-    const String message = ellipsize(toastText, 107, kFontTiny);
-    const int width = textW(message, kFontTiny) + 14;
+    const String message = ellipsize(toastText, 176, kFontTiny);
+    const int width = textW(message, kFontTiny) + 18;
     const int x = (Layout::width - width) / 2;
-    display.fillRoundRect(x, 164, width, 22, 9, Theme::panelAlt);
-    display.drawRoundRect(x, 164, width, 22, 9, toastColor);
-    textAt(message, x + 7, 171, Theme::text, Theme::panelAlt, kFontTiny);
+    display.fillRoundRect(x, 97, width, 20, 8, Theme::panelAlt);
+    display.drawRoundRect(x, 97, width, 20, 8, toastColor);
+    textAt(message, x + 9, 103, Theme::text, Theme::panelAlt, kFontTiny);
   }
 
   if (volumeOverlayUntil != 0 && static_cast<int32_t>(volumeOverlayUntil - now) > 0) {
-    const int x = 16;
-    const int y = 164;
-    const int width = 103;
-    const int height = 22;
-    display.fillRoundRect(x, y, width, height, 9, Theme::panelAlt);
-    display.drawRoundRect(x, y, width, height, 9, ambientColor);
+    const int x = 146;
+    const int y = 97;
+    const int width = 86;
+    const int height = 20;
+    display.fillRoundRect(x, y, width, height, 8, Theme::panelAlt);
+    display.drawRoundRect(x, y, width, height, 8, Theme::accent);
     const uint8_t volume = muted ? 0 : speakerVolume;
-    drawSpeakerIcon(x + 7, y + 7, volume, ambientColor);
-    display.fillRoundRect(x + 26, y + 9, 66, 4, 2, Theme::panel);
-    const int fill = (volume * 66) / 255;
-    if (fill > 1) display.fillRoundRect(x + 26, y + 9, fill, 4, 2, ambientColor);
+    drawSpeakerIcon(x + 6, y + 6, volume, Theme::accent);
+    display.fillRoundRect(x + 20, y + 8, 58, 4, 2, Theme::panel);
+    const int fill = (volume * 58) / 255;
+    if (fill > 1) display.fillRoundRect(x + 20, y + 8, fill, 4, 2, Theme::accent);
   }
 }
 
@@ -811,27 +755,22 @@ void drawFooter(const String& hints) {
   auto& display = M5Cardputer.Display;
   display.fillRect(0, Layout::footerY, Layout::width, Layout::height - Layout::footerY, Theme::panel);
   display.drawLine(0, Layout::footerY, Layout::width - 1, Layout::footerY, Theme::border);
-  textCentered(hints, Layout::footerY + 5, Theme::muted, Theme::panel, kFontTiny);
+  textAt(hints, 8, Layout::footerY + 3, Theme::muted, Theme::panel, kFontTiny);
 }
 
 void drawFooterCycle() {
   if (tracks.empty()) {
-    drawFooter("R odswiez  C Wi-Fi");
+    drawFooter("R odswiez liste  C ustawienia Wi-Fi");
     return;
   }
-  const int phase = (millis() / 4000) % 3;
-  if (phase == 0) {
-    drawFooter("ENTER graj  BS stop");
-  } else if (phase == 1) {
-    drawFooter("TAB lista  H pomoc");
-  } else {
-    drawFooter("Fn^v utwor  <> glos");
-  }
+  const bool second = ((millis() / 4000) & 1) != 0;
+  drawFooter(second ? "Fn<> glosnosc  M wycisz  H pomoc"
+                    : "ENTER graj  BS stop  TAB lista");
 }
 
 void drawPlayerDynamic() {
   const uint32_t now = millis();
-  drawVinyl(Layout::vinylCx, Layout::vinylCy, Layout::vinylRadius, now);
+  drawVinyl(40, 56, 30, now);
   drawVuMeter(now);
   drawTitle();
   drawProgressAndState();
@@ -844,10 +783,21 @@ void drawPlayerStatic() {
   drawStatusBar();
   drawFooterCycle();
 
-  textAt("TERAZ GRA", 8, 21, Theme::muted, Theme::bg, kFontTiny);
+  textAt("TERAZ GRA", Layout::playerInfoX, 22, Theme::muted, Theme::bg, kFontTiny);
   const String counter = tracks.empty() ? String("0/0")
                                         : String(selectedTrack + 1) + "/" + String(tracks.size());
-  textAt(counter, Layout::width - 8 - textW(counter, kFontTiny), 21, ambientColor, Theme::bg, kFontTiny);
+  textAt(counter, Layout::playerInfoX + Layout::playerInfoWidth - textW(counter, kFontTiny), 22,
+         Theme::accent, Theme::bg, kFontTiny);
+
+  display.fillRect(Layout::playerInfoX, 50, Layout::playerInfoWidth, 13, Theme::bg);
+  if (!tracks.empty()) {
+    const String album = tracks[selectedTrack].album;
+    textAt(album.length() ? ellipsize(toAscii(album), Layout::playerInfoWidth, kFontTiny)
+                          : String("Biblioteka lokalna"),
+           Layout::playerInfoX, 53, Theme::muted, Theme::bg, kFontTiny);
+  } else {
+    textAt("Dodaj MP3 do ~/Music", Layout::playerInfoX, 53, Theme::muted, Theme::bg, kFontTiny);
+  }
 
   drawPlayerDynamic();
 }
@@ -862,20 +812,18 @@ void drawList() {
   drawStatusBar();
 
   textAt("PLAYLISTA", 8, 21, Theme::text, Theme::bg, kFontBold);
-  const String counter = String(tracks.size()) + " utw.";
+  const String counter = String(tracks.size()) + " utworow";
   textAt(counter, Layout::width - 8 - textW(counter, kFontTiny), 24, Theme::muted, Theme::bg, kFontTiny);
 
-  constexpr int rows = 7;
-  constexpr int rowHeight = 25;
-  constexpr int listY = 38;
+  constexpr int rows = 4;
+  constexpr int rowHeight = 19;
+  constexpr int listY = 41;
 
   if (tracks.empty()) {
-    display.fillRoundRect(12, 78, 111, 74, 12, Theme::panel);
-    display.drawRoundRect(12, 78, 111, 74, 12, Theme::border);
-    textAt("Brak utworow", 30, 92, Theme::text, Theme::panel, kFontBold);
-    textAt("MP3", 56, 107, Theme::muted, Theme::panel, kFontTiny);
-    textAt("Wgraj pliki do", 25, 124, Theme::muted, Theme::panel, kFontTiny);
-    textAt("~/Music na RPi", 24, 136, Theme::muted, Theme::panel, kFontTiny);
+    display.fillRoundRect(28, 54, 184, 46, 10, Theme::panel);
+    display.drawRoundRect(28, 54, 184, 46, 10, Theme::border);
+    textAt("Brak utworow MP3", 48, 64, Theme::text, Theme::panel, kFontBold);
+    textAt("Wgraj pliki do ~/Music na RPi", 36, 82, Theme::muted, Theme::panel, kFontTiny);
     drawFooter("R odswiez  BS wroc");
     return;
   }
@@ -897,34 +845,27 @@ void drawList() {
     const bool playing = index == selectedTrack && mp3 != nullptr && mp3->isRunning();
 
     if (selected) {
-      display.fillRoundRect(5, y, 125, 22, 6, Theme::panelAlt);
-      display.fillRoundRect(5, y, 3, 22, 2, ambientColor);
+      display.fillRoundRect(6, y, 228, 17, 5, Theme::panelAlt);
+      display.fillRoundRect(6, y, 3, 17, 1, Theme::accent);
     }
 
     char number[4];
     snprintf(number, sizeof(number), "%02d", index + 1);
-    textAt(String(number), 11, y + 7, selected ? ambientColor : Theme::muted,
+    textAt(String(number), 14, y + 4, selected ? Theme::accent : Theme::muted,
            selected ? Theme::panelAlt : Theme::bg, kFontTiny);
 
     if (playing) {
-      display.fillTriangle(29, y + 6, 29, y + 16, 37, y + 11, Theme::good);
+      display.fillTriangle(32, y + 4, 32, y + 12, 39, y + 8, Theme::good);
     } else if (index == selectedTrack) {
-      display.fillRect(31, y + 9, 5, 5, Theme::dim);
+      display.fillRect(34, y + 7, 5, 5, Theme::dim);
     }
 
-    const String title = ellipsize(toAscii(tracks[index].title), 88, kFontTiny);
-    textAt(title, 41, y + 7, selected ? Theme::text : Theme::muted,
+    const String title = ellipsize(toAscii(tracks[index].title), 186, kFontTiny);
+    textAt(title, 44, y + 4, selected ? Theme::text : Theme::muted,
            selected ? Theme::panelAlt : Theme::bg, kFontTiny);
   }
 
-  if (listOffset > 0) {
-    display.fillTriangle(130, 44, 130, 36, 134, 40, Theme::muted);
-  }
-  if (listOffset + rows < static_cast<int>(tracks.size())) {
-    display.fillTriangle(130, 208, 130, 216, 134, 212, Theme::muted);
-  }
-
-  drawFooter("Fn^v wybor  BS wroc");
+  drawFooter("Fn+^v wybor  ENTER graj  BS wroc");
 }
 
 // ---------------------------------------------------------------------------
@@ -938,23 +879,27 @@ void drawHelp() {
   textAt("STEROWANIE", 8, 21, Theme::text, Theme::bg, kFontBold);
 
   const char* keys[] = {
-      "Fn^v", "Fn<>", "ENTER", "BACKSPACE", "TAB", "M", "R", "C", "H",
+      "Fn+^ / v", "Fn+< / >", "ENTER", "BACKSPACE", "TAB", "M", "R", "C", "H",
   };
   const char* descriptions[] = {
-      "utwor - / +", "glosnosc", "graj / stop", "zatrzymaj", "playlista",
-      "wycisz", "odswiez", "Wi-Fi", "pomoc",
+      "utwor poprzedni / nastepny",
+      "glosnosc",
+      "odtwarzaj",
+      "zatrzymaj",
+      "playlista",
+      "wycisz",
+      "odswiez liste",
+      "ustawienia Wi-Fi",
+      "ta pomoc",
   };
 
   constexpr int count = 9;
   for (int i = 0; i < count; ++i) {
-    const int y = 38 + i * 19;
-    if ((i & 1) == 0) {
-      display.fillRoundRect(5, y - 3, 125, 16, 4, Theme::panel);
-    }
-    textAt(keys[i], 8, y, ambientColor, Theme::bg, kFontTiny);
-    textAt(descriptions[i], 68, y, Theme::muted, Theme::bg, kFontTiny);
+    const int y = 39 + i * 9;
+    textAt(keys[i], 8, y, Theme::accent, Theme::bg, kFontTiny);
+    textAt(descriptions[i], 72, y, Theme::muted, Theme::bg, kFontTiny);
   }
-  drawFooter("klawisz = powrot");
+  drawFooter("dowolny klawisz wraca");
 }
 
 void drawError() {
@@ -962,20 +907,15 @@ void drawError() {
   display.fillScreen(Theme::bg);
   drawStatusBar();
 
-  display.fillTriangle(67, 34, 92, 78, 42, 78, mix565(Theme::bg, Theme::warn, 0.22f));
-  display.drawTriangle(67, 38, 88, 74, 46, 74, Theme::warn);
-  textAt("!", 63, 48, Theme::warn, Theme::bg, kFontHuge);
-  textCentered("BRAK POLACZENIA", 88, Theme::text, Theme::bg, kFontBold);
-  drawWrapped(errorDetail, 8, 106, 119, 10, Theme::muted, Theme::bg, kFontTiny);
+  display.drawTriangle(24, 38, 42, 70, 6, 70, Theme::warn);
+  textAt("!", 22, 48, Theme::bg, Theme::warn, kFontHuge);
+  textAt("BRAK POLACZENIA", 58, 30, Theme::text, Theme::bg, kFontBold);
+  drawWrapped(errorDetail, 58, 52, 174, 10, Theme::muted, Theme::bg, kFontTiny);
 
-  textAt("R", 14, 174, ambientColor, Theme::bg, kFontTiny);
-  textAt("ponow probe", 30, 174, Theme::muted, Theme::bg, kFontTiny);
-  textAt("C", 14, 187, ambientColor, Theme::bg, kFontTiny);
-  textAt("ustawienia Wi-Fi", 30, 187, Theme::muted, Theme::bg, kFontTiny);
-  textAt("H", 14, 200, Theme::dim, Theme::bg, kFontTiny);
-  textAt("pomoc", 30, 200, Theme::dim, Theme::bg, kFontTiny);
-
-  drawFooter("R ponow  C Wi-Fi");
+  textAt("R ponow probe", 58, 92, Theme::accent, Theme::bg, kFontTiny);
+  textAt("C ustawienia Wi-Fi", 58, 103, Theme::accent, Theme::bg, kFontTiny);
+  textAt("H pomoc", 58, 114, Theme::dim, Theme::bg, kFontTiny);
+  drawFooter("R ponow  C ustawienia");
 }
 
 void drawConfirmPortal() {
@@ -983,28 +923,29 @@ void drawConfirmPortal() {
   display.fillScreen(Theme::bg);
   drawStatusBar();
 
-  display.fillRoundRect(8, 34, 119, 164, 14, Theme::panel);
-  display.drawRoundRect(8, 34, 119, 164, 14, Theme::border);
-  textCentered("ZMIENIC", 46, Theme::text, Theme::panel, kFontBold);
-  textCentered("USTAWIENIA?", 61, Theme::text, Theme::panel, kFontBold);
-  drawWrapped("Cardputer rozlaczy sie z Wi-Fi i uruchomi punkt dostepu Cardputer-Music.", 16, 88, 103, 10,
+  display.fillRoundRect(20, 30, 200, 78, 12, Theme::panel);
+  display.drawRoundRect(20, 30, 200, 78, 12, Theme::border);
+  textAt("ZMIENIC USTAWIENIA?", 42, 40, Theme::text, Theme::panel, kFontBold);
+  drawWrapped("Cardputer rozlaczy sie z Wi-Fi i uruchomi punkt dostepu Cardputer-Music.", 34, 60, 176, 10,
               Theme::muted, Theme::panel, kFontTiny);
 
-  display.fillRoundRect(20, 142, 95, 22, 6, Theme::good);
-  textCentered("ENTER = TAK", 149, Theme::bg, Theme::good, kFontTiny);
-  display.fillRoundRect(20, 170, 95, 22, 6, Theme::panelAlt);
-  textCentered("BS = NIE", 177, Theme::text, Theme::panelAlt, kFontTiny);
-  drawFooter("ENTER tak  BS nie");
+  display.fillRoundRect(34, 88, 82, 15, 5, Theme::good);
+  textAt("ENTER = TAK", 47, 91, Theme::bg, Theme::good, kFontTiny);
+  display.fillRoundRect(130, 88, 74, 15, 5, Theme::panelAlt);
+  textAt("BS = NIE", 148, 91, Theme::text, Theme::panelAlt, kFontTiny);
+  drawFooter("Powrot do odtwarzacza bez zmian");
 }
 
 void drawPortalHeader() {
   auto& display = M5Cardputer.Display;
   display.fillScreen(Theme::bg);
   drawStatusBar();
-  textAt("KONFIGURACJA", 8, 21, Theme::text, Theme::bg, kFontBold);
-  textAt("AP Cardputer-Music", 8, 38, ambientColor, Theme::bg, kFontTiny);
-  textAt("haslo: musicsetup", 8, 47, Theme::muted, Theme::bg, kFontTiny);
-  textAt("http://192.168.4.1", 8, 56, Theme::good, Theme::bg, kFontTiny);
+  textAt("KONFIGURACJA", 8, 20, Theme::text, Theme::bg, kFontBold);
+
+  const String clients = String(WiFi.softAPgetStationNum()) + " klientow";
+  textAt(clients, Layout::width - 8 - textW(clients, kFontTiny), 22, Theme::muted, Theme::bg, kFontTiny);
+  textAt("AP: Cardputer-Music / musicsetup", 6, 38, Theme::accent, Theme::bg, kFontTiny);
+  textAt("http://192.168.4.1", 6, 47, Theme::good, Theme::bg, kFontTiny);
 }
 
 String* setupValue(int field) {
@@ -1021,17 +962,17 @@ void drawSetupEditor() {
   drawPortalHeader();
 
   const char* labels[] = {"SSID", "HASLO", "SERWER", "PORT"};
-  const int rowY[] = {68, 96, 124, 152};
-  constexpr int rowHeight = 26;
+  const int rowY[] = {58, 72, 86, 100};
+  const int rowHeight = 13;
   display.setTextSize(1);
 
   for (int field = 0; field < 4; ++field) {
     const bool selected = field == setupField;
     const uint16_t rowColor = selected ? Theme::panelAlt : Theme::panel;
-    display.fillRoundRect(6, rowY[field], 123, rowHeight, 6, rowColor);
-    if (selected) display.drawRoundRect(6, rowY[field], 123, rowHeight, 6, ambientColor);
+    display.fillRoundRect(6, rowY[field], 228, rowHeight, 4, rowColor);
+    if (selected) display.drawRoundRect(6, rowY[field], 228, rowHeight, 4, Theme::accent);
 
-    textAt(labels[field], 10, rowY[field] + 2, selected ? ambientColor : Theme::muted, rowColor, kFontTiny);
+    textAt(labels[field], 12, rowY[field] + 3, selected ? Theme::accent : Theme::muted, rowColor, kFontTiny);
 
     String value = *setupValue(field);
     if (field == 1) {
@@ -1040,21 +981,18 @@ void drawSetupEditor() {
       value = masked;
     }
     const size_t cursor = setupCursor[field] > value.length() ? value.length() : setupCursor[field];
-    const size_t visibleStart = cursor > 15 ? cursor - 15 : 0;
-    String visible = value.substring(visibleStart, visibleStart + 15);
+    const size_t visibleStart = cursor > 27 ? cursor - 27 : 0;
+    String visible = value.substring(visibleStart, visibleStart + 27);
     if (selected) {
       const size_t cursorInView = cursor - visibleStart;
       visible = visible.substring(0, cursorInView) + "_" + visible.substring(cursorInView);
     }
-    textAt(visible, 10, rowY[field] + 11, selected ? Theme::text : Theme::muted, rowColor, kFontSmall);
+    textAt(visible, 66, rowY[field] + 3, selected ? Theme::text : Theme::muted, rowColor, kFontTiny);
   }
 
-  if (!statusText.isEmpty()) {
-    textAt(ellipsize(statusText, 119, kFontTiny), 8, 184, Theme::warn, Theme::bg, kFontTiny);
-  }
-  textAt("Fn^v pole  <> kursor", 8, 199, Theme::dim, Theme::bg, kFontTiny);
-  textAt("ENTER dalej/zapisz", 8, 211, Theme::dim, Theme::bg, kFontTiny);
-  textAt("BS kasuje Ctrl+BS=0", 8, 223, Theme::dim, Theme::bg, kFontTiny);
+  textAt(statusText.isEmpty() ? "Fn+^/v pole  Fn+</> kursor" : statusText, 6, 116,
+         statusText.isEmpty() ? Theme::dim : Theme::warn, Theme::bg, kFontTiny);
+  textAt("ENTER dalej/zapisz  BS kasuje", 6, 125, Theme::dim, Theme::bg, kFontTiny);
 }
 
 void drawConnecting(const String& title, const String& detail) {
@@ -1063,20 +1001,18 @@ void drawConnecting(const String& title, const String& detail) {
   drawStatusBar();
 
   const uint32_t now = millis();
-  const int cx = Layout::vinylCx;
-  const int cy = 76;
+  const int cx = 43;
+  const int cy = 68;
   const int angle = static_cast<int>((now / 4) % 360);
-  display.drawArc(cx, cy, 22, 26, angle, angle + 92, ambientColor);
-  display.drawArc(cx, cy, 13, 16, angle + 180, angle + 255, mix565(Theme::bg, ambientColor, 0.45f));
-  display.fillCircle(cx, cy, 4, ambientColor);
+  display.drawArc(cx, cy, 16, 19, angle, angle + 95, Theme::accent);
+  display.drawArc(cx, cy, 9, 11, angle + 180, angle + 260, Theme::accentDim);
 
-  const String shown = ellipsize(title, 119, kFontBold);
-  textCentered(shown, 114, Theme::text, Theme::bg, kFontBold);
-  drawWrapped(detail, 8, 138, 119, 11, Theme::muted, Theme::bg, kFontTiny);
+  textAt(title, 76, 42, Theme::text, Theme::bg, kFontBold);
+  drawWrapped(detail, 76, 64, 154, 10, Theme::muted, Theme::bg, kFontTiny);
 
   const int dots = (now / 250) % 4;
   for (int i = 0; i < 4; ++i) {
-    display.fillCircle(52 + i * 10, 192, 2, i < dots ? ambientColor : Theme::dim);
+    display.fillCircle(78 + i * 10, 112, 2, i < dots ? Theme::accent : Theme::dim);
   }
   drawFooter("Prosze czekac...");
 }
@@ -1086,18 +1022,16 @@ void drawSplashFrame() {
   const uint32_t now = millis();
   display.fillScreen(Theme::bg);
 
-  drawVinyl(Layout::vinylCx, 68, 31, now);
-  textCentered("CARDPUTER", 114, Theme::text, Theme::bg, kFontBig);
-  textCentered("MUSIC", 133, ambientColor, Theme::bg, kFontHuge);
-  textCentered("odtwarzacz z RPi", 168, Theme::muted, Theme::bg, kFontTiny);
+  drawVinyl(42, 55, 28, now);
+  textAt("CARDPUTER", 88, 36, Theme::text, Theme::bg, kFontBig);
+  textAt("MUSIC", 88, 56, Theme::accent, Theme::bg, kFontHuge);
+  textAt("player dla Raspberry Pi", 90, 88, Theme::muted, Theme::bg, kFontTiny);
 
-  for (int i = 0; i < 10; ++i) {
-    const int height = 2 + static_cast<int>((sinf(now * 0.008f + i * 0.7f) + 1.0f) * 6.0f);
-    const uint16_t color = (i % 3 == 0) ? ambientColor : mix565(Theme::bg, ambientColor, 0.45f);
-    display.fillRoundRect(30 + i * 8, 202 - height, 5, height, 2, color);
+  for (int i = 0; i < 12; ++i) {
+    const int height = 3 + static_cast<int>((sinf(now * 0.008f + i * 0.7f) + 1.0f) * 5.0f);
+    display.fillRoundRect(90 + i * 8, 112 - height, 5, height, 2, i % 3 == 0 ? Theme::accent : Theme::accentDim);
   }
-  textAt(String("v") + kVersion, 8, 216, Theme::dim, Theme::bg, kFontTiny);
-  textCentered("uruchamianie...", 228, Theme::dim, Theme::bg, kFontTiny);
+  textAt(String("v") + kVersion, 208, 122, Theme::dim, Theme::bg, kFontTiny);
 }
 
 // ---------------------------------------------------------------------------
@@ -1229,7 +1163,7 @@ bool connectToNetwork() {
 
   stopPlayback();
   screen = CONNECTING;
-  drawConnecting("LACZENIE Z WI-FI", "Siec: " + toAscii(wifiSsid) + "\nCzekam na polaczenie...");
+  drawConnecting("LACZENIE Z WI-FI", "Sieć: " + toAscii(wifiSsid) + "\nCzekam na polaczenie...");
 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
@@ -1239,7 +1173,7 @@ bool connectToNetwork() {
   while (WiFi.status() != WL_CONNECTED && millis() - started < 20000) {
     M5Cardputer.update();
     updateAmbientLed();
-    drawConnecting("LACZENIE Z WI-FI", "Siec: " + toAscii(wifiSsid) + "\nCzekam na polaczenie...");
+    drawConnecting("LACZENIE Z WI-FI", "Sieć: " + toAscii(wifiSsid) + "\nCzekam na polaczenie...");
     delay(100);
   }
 
@@ -1249,8 +1183,7 @@ bool connectToNetwork() {
   }
 
   baseUrl = "http://" + serverHost + ":" + String(serverPort);
-  drawConnecting("POBIERANIE LISTY", baseUrl + "\nLacze z serwerem MP3...");
-  updateAmbientLed(true);
+  drawConnecting("POBIERANIE PLAYLISTY", baseUrl + "\nLacze z serwerem MP3...");
   if (!refreshTracks()) {
     drawErrorScreen("Serwer muzyki nie odpowiada.\n" + baseUrl +
                     "\nUruchom serwer na Raspberry Pi i sprawdz adres.");
@@ -1273,7 +1206,7 @@ void refreshPlaylist() {
     showToast("Brak polaczenia z Wi-Fi", Theme::bad);
     return;
   }
-  showToast("Odswiezanie playlisty...", ambientColor);
+  showToast("Odswiezanie playlisty...", Theme::accent);
   if (refreshTracks()) {
     if (screen == PLAYER) drawPlayerStatic();
     if (screen == TRACK_LIST) drawList();
@@ -1754,7 +1687,7 @@ void setup() {
   initAmbientLed();
 
   const uint32_t splashStarted = millis();
-  while (millis() - splashStarted < 1500) {
+  while (millis() - splashStarted < 1300) {
     updateAmbientLed();
     drawSplashFrame();
     delay(45);

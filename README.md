@@ -6,8 +6,8 @@ Serwer działa jako usługa `cardputer-music` na Raspberry Pi. Pliki MP3 umieszc
 
 ## Co potrafi player
 
-- pełnoekranowy, pionowy interfejs 135×240 z paskiem statusu (Wi-Fi, bateria, tryb AP),
-- animowana płyta winylowa z losową poświatą, VU-meter i pasek postępu utworu,
+- pełnoekranowy, poziomy interfejs 240×135 z paskiem statusu (Wi-Fi, bateria, tryb AP),
+- animowana płyta winylowa, VU-meter i pasek postępu utworu,
 - płynne, losowe podświetlenie RGB zsynchronizowane z głośnością muzyki,
 - lista utworów przewijana z klawiatury, ekran pomocy, animowany splash,
 - automatyczne przejście do następnego utworu,
