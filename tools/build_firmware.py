@@ -6,7 +6,7 @@ application, so it can be flashed in one write at offset 0x0.
 
 Usage:
     python tools/build_firmware.py
-    python tools/build_firmware.py --version 1.1.0
+    python tools/build_firmware.py --version 1.1.1
     python tools/build_firmware.py --no-build
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 
 from device import PROJECT_ROOT, VENV_BIN, esptool_command
 
-FIRMWARE_DIR = PROJECT_ROOT / "firmware" / "hello-world"
+FIRMWARE_DIR = PROJECT_ROOT / "firmware" / "cardputer-music"
 BUILD_DIR = FIRMWARE_DIR / ".pio" / "build" / "cardputer-adv"
 OUTPUT = PROJECT_ROOT / "web-flasher" / "cardputer-music-player.bin"
 MANIFEST = PROJECT_ROOT / "web-flasher" / "manifest.json"
@@ -34,8 +34,7 @@ def pio_command() -> str:
 
 def find_boot_app0() -> Path:
     pattern = str(
-        Path.home()
-        / ".platformio"
+        Path(os.environ.get("PLATFORMIO_CORE_DIR", Path.home() / ".platformio"))
         / "packages"
         / "framework-arduinoespressif32*"
         / "tools"

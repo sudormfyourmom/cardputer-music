@@ -1,63 +1,45 @@
-# Muzyka z Raspberry Pi na Cardputer ADV
+# Cardputer Music
 
-Projekt składa się z serwera MP3 dla Raspberry Pi 4 i playera dla M5Stack Cardputer ADV. Serwer udostępnia playlistę oraz utwory przez lokalną sieć Wi-Fi; Cardputer odtwarza MP3 przez ES8311, wbudowany głośnik albo słuchawki.
+Stream MP3 files from a Raspberry Pi 4 to an M5Stack Cardputer ADV over local Wi-Fi. Listen through the built-in speaker or headphones, or open the player in a browser.
 
-Serwer działa jako usługa `cardputer-music` na Raspberry Pi. Pliki MP3 umieszczaj w katalogu `~/Music`.
+[Install with Web Flasher](https://sudormfyourmom.github.io/cardputer-music/) · [Download firmware](https://github.com/sudormfyourmom/cardputer-music/releases/latest) · [Server setup](server/README.md)
 
-## Co potrafi player
+## Get started
 
-- pełnoekranowy, poziomy interfejs 240×135 z paskiem statusu (Wi-Fi, bateria, tryb AP),
-- animowana płyta winylowa, VU-meter i pasek postępu utworu,
-- płynne, losowe podświetlenie RGB zsynchronizowane z głośnością muzyki,
-- lista utworów przewijana z klawiatury, ekran pomocy, animowany splash,
-- automatyczne przejście do następnego utworu,
-- wyciszenie, regulacja głośności i odświeżanie playlisty bez restartu,
-- konfiguracja Wi-Fi i serwera przez telefon (punkt dostępu) albo bezpośrednio na klawiaturze,
-- polskie znaki w tytułach są zamieniane na czytelne odpowiedniki ASCII.
+1. [Install the Python server](server/README.md) on your Pi. Copy MP3 files into `~/Music` and open `http://PI_ADDRESS:8080/` using the IP address of your Pi. Keep the server on a trusted network because it has no authentication.
+2. Back up your Cardputer ADV. Flashing replaces the existing firmware and erasing flash removes saved settings. Connect a USB-C data cable and open the [web flasher](https://sudormfyourmom.github.io/cardputer-music/) in desktop Chrome or Edge.
+3. Enter your Wi-Fi details, the Pi address and port `8080` on the device. Alternatively, join `Cardputer-Music` with password `musicsetup` and open `http://192.168.4.1` on your phone. The setup page can scan for nearby networks.
+4. Press **Tab** to browse the playlist and **Enter** to play. The player advances automatically.
 
-## Raspberry Pi 4
+## Player controls
 
-Szczegółowe kroki są w [server/README.md](server/README.md). Serwer używa Pythona z Raspberry Pi OS, nie wymaga instalowania pakietów i odczytuje MP3 z katalogu `~/Music`. Po uruchomieniu pod `http://ADRES_PI:8080/` dostępna jest strona z odtwarzaczem i wyszukiwarką utworów.
+The 240 × 135 landscape display shows Wi-Fi and battery status, a spinning record, a VU meter and track progress. The RGB LED reacts to the audio level. The player converts Polish letters in track titles to ASCII for display.
 
-## Cardputer ADV
-
-Najprostsza instalacja to strona [Web Flasher](web-flasher/). Po włączeniu GitHub Pages przez GitHub Actions można wgrać firmware z Chrome lub Edge bez instalowania PlatformIO. Sam firmware nie zawiera danych Wi-Fi. Po instalacji wpisz dane własnej sieci i serwera bezpośrednio na klawiaturze Cardputera albo połącz się z siecią konfiguracyjną `Cardputer-Music` (hasło `musicsetup`), otwórz `http://192.168.4.1` i wypełnij formularz. Formularz potrafi też zeskanować dostępne sieci Wi-Fi.
-
-### Ręczne budowanie
-
-Skrypt buduje firmware i od razu scala bootloader, tablicę partycji i aplikację w jeden obraz dla web flashera:
-
-```powershell
-.\tools\venv\Scripts\python.exe tools\build_firmware.py --version 1.1.0
-```
-
-Gotowy obraz trafia do [web-flasher/cardputer-music-player.bin](web-flasher/cardputer-music-player.bin). Wgrywa się go od adresu `0x0`:
-
-```powershell
-& "$env:USERPROFILE\.platformio\packages\tool-esptool\esptool.exe" --chip esp32s3 --port COMx write-flash 0x0 .\web-flasher\cardputer-music-player.bin
-```
-
-Podmień `COMx` na port USB Cardputera widoczny po podłączeniu urządzenia.
-
-### Sterowanie
-
-| Klawisz | Działanie |
+| Key | Action |
 | --- | --- |
-| `Enter` | odtwarzaj / zatrzymaj |
-| `Backspace` | zatrzymaj |
-| `Tab` | lista utworów (Enter wybiera, Backspace wraca) |
-| `Fn` + góra/dół | poprzedni / następny utwór |
-| `Fn` + lewo/prawo | głośność |
-| `M` | wycisz / włącz dźwięk |
-| `R` | odśwież playlistę |
-| `C` | zmiana ustawień Wi-Fi (z potwierdzeniem) |
-| `H` | ekran pomocy |
+| Enter | Play or stop |
+| Backspace | Stop or leave the playlist |
+| Tab | Open the playlist |
+| Fn + Up / Down | Previous or next track |
+| Fn + Left / Right | Adjust volume |
+| M | Mute or unmute |
+| R | Refresh the playlist |
+| C | Reopen Wi-Fi setup after confirmation |
+| H | Show controls |
 
-## API serwera
+## Build and flash manually
 
-- `GET /` — strona z odtwarzaczem w przeglądarce,
-- `GET /api/health` — stan serwera,
-- `GET /api/tracks` — lista plików MP3,
-- `GET /api/track?id=0` — strumień MP3 (obsługuje `Range`).
+Install Python 3, PlatformIO Core and esptool 5 in an active virtual environment. From the repository root, run
 
-Serwer jest przeznaczony do użycia w zaufanej sieci domowej i nie ma logowania.
+```sh
+python -m pip install platformio "esptool>=5,<6"
+python tools/build_firmware.py --version 1.1.1
+```
+
+The build script compiles [firmware/cardputer-music](firmware/cardputer-music) and merges the bootloader, partition table, OTA data and application. To flash the merged image, replace PORT with the USB serial port, such as COM5 or /dev/ttyACM0.
+
+```sh
+esptool --chip esp32s3 --port PORT write-flash 0x0 web-flasher/cardputer-music-player.bin
+```
+
+See the [web flasher guide](web-flasher/README.md) for setup controls and the [server guide](server/README.md) for API details.

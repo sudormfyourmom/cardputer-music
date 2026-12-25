@@ -44,7 +44,7 @@ I2C bus (SDA=8, SCL=9):
 
 ## Reverting
 
-The flash before this (the `firmware/hello-world` build) is backed up at
+The flash before this (the `firmware/cardputer-music` build) is backed up at
 `backups/hello-world-baseline.bin`. Restore with:
 
     tools/venv/bin/esptool.py -p /dev/cu.usbmodemXXXX write_flash 0x0 \

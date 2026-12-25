@@ -14,13 +14,13 @@ from urllib.parse import parse_qs, urlparse
 MUSIC_EXTENSIONS = {".mp3"}
 
 PAGE_TEMPLATE = """<!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07131d">
-<title>Cardputer Music - serwer</title>
+<title>Cardputer Music - server</title>
 <style>
   :root { color-scheme: dark; --bg:#07131d; --panel:#0e202b; --panel2:#142e3c; --line:#244251;
           --text:#e8f4fa; --muted:#7fa3b3; --accent:#35d4f4; --good:#4ade80; }
@@ -84,27 +84,27 @@ PAGE_TEMPLATE = """<!doctype html>
     <div class="disc"></div>
     <div>
       <h1>Cardputer Music</h1>
-      <p class="sub">Lokalny serwer MP3 dla Raspberry Pi</p>
+      <p class="sub">Local MP3 server for Raspberry Pi</p>
     </div>
-    <span class="pill">{{COUNT}} utworow</span>
+    <span class="pill">{{COUNT}} tracks</span>
   </header>
 
   <section class="player">
-    <div class="now-label">Teraz gra</div>
-    <div class="now-title" id="now-title">Wybierz utwor z listy</div>
+    <div class="now-label">Now playing</div>
+    <div class="now-title" id="now-title">Choose a track</div>
     <audio id="audio" controls preload="none"></audio>
   </section>
 
   <div class="toolbar">
-    <input id="search" type="search" placeholder="Szukaj utworu lub albumu..." autocomplete="off">
+    <input id="search" type="search" placeholder="Search tracks or albums..." autocomplete="off">
   </div>
 
   <div class="list" id="list">
     {{TRACKS}}
   </div>
 
-  <p class="foot">Otworz <code>http://ADRES_PI:8080/api/tracks</code>, aby zobaczyc liste JSON.
-  Cardputer laczy sie z tym samym serwerem.</p>
+  <p class="foot">Open <code>http://PI_ADDRESS:8080/api/tracks</code> to view the JSON playlist.
+  Cardputer connects to this server.</p>
 </div>
 <script>
   const audio = document.getElementById('audio');
@@ -156,7 +156,7 @@ def render_page(tracks: list[Path], music_dir: Path) -> str:
         )
     body = "\n".join(items)
     if not body:
-        body = '<div class="empty">Brak plikow MP3. Wgraj utwory do katalogu <code>~/Music</code>.</div>'
+        body = '<div class="empty">No MP3 files. Copy tracks to <code>~/Music</code>.</div>'
     return PAGE_TEMPLATE.replace("{{TRACKS}}", body).replace("{{COUNT}}", str(len(tracks)))
 
 

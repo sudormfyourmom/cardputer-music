@@ -1,25 +1,17 @@
 # Cardputer Music Web Flasher
 
-Ten katalog jest gotową stroną do publikacji na GitHub Pages. W repozytorium włącz **Settings → Pages** i wybierz **GitHub Actions** jako źródło — workflow `.github/workflows/pages.yml` opublikuje stronę automatycznie.
+Open the [installer](https://sudormfyourmom.github.io/cardputer-music/) in desktop Chrome or Edge over HTTPS. Connect the Cardputer ADV with a USB-C data cable, choose the serial port and wait for the device to restart. Back up your device before replacing firmware or erasing flash.
 
-Instalator używa ESP Web Tools w Chrome/Edge przez HTTPS. Wgrywa scalony obraz ESP32-S3 od adresu `0x0`, więc użytkownik nie potrzebuje esptool ani PlatformIO.
+ESP Web Tools writes the merged ESP32-S3 image at offset `0x0`. The public image contains no home Wi-Fi credentials. The device saves your settings in nonvolatile storage.
 
-Po instalacji firmware startuje w trybie konfiguracji, jeśli nie ma jeszcze zapisanych danych:
+## First boot
 
-- SSID: `Cardputer-Music`
-- Hasło: `musicsetup`
-- Strona konfiguracji: `http://192.168.4.1`
+Join `Cardputer-Music` with password `musicsetup` and open `http://192.168.4.1`. Scan for your network, enter its password and supply the Raspberry Pi hostname or IP address and server port.
 
-Formularz pozwala zeskanować sieci Wi-Fi, podać hasło, adres IP/nazwę hosta Raspberry Pi oraz port serwera. Dane trafiają do NVS Cardputera i nie są częścią publicznego obrazu.
+You can also configure the player on its keyboard. Use Fn + Up/Down to switch fields and Fn + Left/Right to move the cursor. Enter advances or saves on the port field. Backspace deletes a character, Ctrl + Backspace clears the field and Fn + R restarts the device in setup mode.
 
-Te same wartości można wpisać na klawiaturze Cardputera: Fn+góra/dół wybiera pole, Fn+lewo/prawo przesuwa kursor, Enter przechodzi dalej lub zapisuje na polu portu, Backspace kasuje, Ctrl+Backspace czyści pole. Fn+R restartuje urządzenie z poziomu trybu konfiguracji.
+## Publishing
 
-Po instalacji: `Enter` odtwarza, `Backspace` zatrzymuje, `Tab` otwiera playlistę, `M` wycisza, `R` odświeża listę, `C` otwiera ustawienia Wi-Fi, a `H` pokazuje pomoc.
+Follow the [build instructions](../README.md#build-and-flash-manually) to compile `firmware/cardputer-music`. The script saves `cardputer-music-player.bin` here and updates `manifest.json` when you supply `--version`.
 
-## Przebudowa obrazu
-
-```powershell
-.\tools\venv\Scripts\python.exe tools\build_firmware.py --version X.Y.Z
-```
-
-Skrypt kompiluje `firmware/hello-world`, scala bootloader + partycje + OTA data + aplikację i zapisuje wynik jako `cardputer-music-player.bin` w tym katalogu. Opcja `--version` aktualizuje też `manifest.json`.
+Select GitHub Actions under Settings → Pages. The workflow in `.github/workflows/pages.yml` deploys this directory when changes are pushed to main.

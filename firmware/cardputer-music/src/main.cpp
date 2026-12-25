@@ -53,14 +53,14 @@ const lgfx::IFont* const kFontBold = &fonts::FreeSansBold9pt7b;
 const lgfx::IFont* const kFontBig = &fonts::FreeSansBold12pt7b;
 const lgfx::IFont* const kFontHuge = &fonts::FreeSansBold18pt7b;
 
-constexpr char kVersion[] = "1.1.0";
+constexpr char kVersion[] = "1.1.1";
 constexpr char kPortalHtml[] PROGMEM = R"HTML(<!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Cardputer Music - konfiguracja</title>
+<title>Cardputer Music - setup</title>
 <style>
   :root{color-scheme:dark;--bg:#07131d;--panel:#0e202b;--panel2:#142e3c;--line:#244251;--text:#e8f4fa;--muted:#7fa3b3;--accent:#35d4f4;--good:#4ade80}
   *{box-sizing:border-box}
@@ -106,32 +106,32 @@ constexpr char kPortalHtml[] PROGMEM = R"HTML(<!doctype html>
     <div class="disc"></div>
     <div>
       <h1>Cardputer Music</h1>
-      <p class="sub">Konfiguracja Wi-Fi i serwera</p>
+      <p class="sub">Wi-Fi and server settings</p>
     </div>
   </div>
   <div class="card">
-    <span class="pill">Tryb konfiguracji</span>
+    <span class="pill">Setup mode</span>
     <form method="post" action="/save" autocomplete="off">
-      <label for="ssid">Nazwa sieci Wi-Fi (SSID)</label>
+      <label for="ssid">Wi-Fi network name (SSID)</label>
       <div class="scan-row">
         <div class="grow">
-          <input id="ssid" name="ssid" list="networks" required maxlength="32" value="%SSID%" placeholder="Wybierz lub wpisz recznie">
+          <input id="ssid" name="ssid" list="networks" required maxlength="32" value="%SSID%" placeholder="Select or type a network">
           <datalist id="networks"></datalist>
         </div>
-        <button class="ghost" type="button" id="scan">Skanuj</button>
+        <button class="ghost" type="button" id="scan">Scan</button>
       </div>
-      <div class="status" id="scan-status">Szukam sieci...</div>
+      <div class="status" id="scan-status">Searching for networks...</div>
 
-      <label for="password">Haslo Wi-Fi</label>
-      <input id="password" name="password" type="password" maxlength="64" placeholder="Pozostaw puste, aby zachowac obecne">
-      <label class="check"><input type="checkbox" id="show-pass"> Pokaz haslo</label>
+      <label for="password">Wi-Fi password</label>
+      <input id="password" name="password" type="password" maxlength="64" placeholder="Leave blank to keep current password">
+      <label class="check"><input type="checkbox" id="show-pass"> Show password</label>
 
-      <label for="host">Adres IP lub nazwa hosta Raspberry Pi</label>
-      <input id="host" name="host" required maxlength="64" value="%HOST%" placeholder="np. 192.168.1.50">
+      <label for="host">Raspberry Pi IP address or hostname</label>
+      <input id="host" name="host" required maxlength="64" value="%HOST%" placeholder="e.g. 192.168.1.50">
 
       <div class="row">
         <div>
-          <label for="port">Port serwera</label>
+          <label for="port">Server port</label>
           <input id="port" name="port" type="number" min="1" max="65535" required value="%PORT%">
         </div>
         <div>
@@ -140,11 +140,11 @@ constexpr char kPortalHtml[] PROGMEM = R"HTML(<!doctype html>
         </div>
       </div>
 
-      <button class="primary" type="submit">Zapisz i uruchom ponownie</button>
+      <button class="primary" type="submit">Save and restart</button>
     </form>
-    <div class="ap">Punkt dostepu: <b>Cardputer-Music</b> &middot; haslo <code>musicsetup</code><br>Po zapisie urzadzenie zrestartuje sie i polaczy z wybrana siecia.</div>
+    <div class="ap">Access point: <b>Cardputer-Music</b> &middot; password <code>musicsetup</code><br>After saving, the device will restart and connect to the selected network.</div>
   </div>
-  <p class="foot">Cardputer Music %VERSION% &middot; serwer MP3 na Raspberry Pi</p>
+  <p class="foot">Cardputer Music %VERSION% &middot; Raspberry Pi MP3 server</p>
 </div>
 <script>
   const scanBtn = document.getElementById('scan');
@@ -157,7 +157,7 @@ constexpr char kPortalHtml[] PROGMEM = R"HTML(<!doctype html>
   async function scan() {
     scanBtn.disabled = true;
     status.className = 'status';
-    status.textContent = 'Skanowanie...';
+    status.textContent = 'Scanning...';
     try {
       const response = await fetch('/scan', { cache: 'no-store' });
       const items = await response.json();
@@ -165,14 +165,14 @@ constexpr char kPortalHtml[] PROGMEM = R"HTML(<!doctype html>
       for (const network of items) {
         const option = document.createElement('option');
         option.value = network.ssid;
-        option.label = network.ssid + '  (' + network.rssi + ' dBm' + (network.secure ? ', zabezpieczona' : ', otwarta') + ')';
+        option.label = network.ssid + '  (' + network.rssi + ' dBm' + (network.secure ? ', secured' : ', open') + ')';
         networks.appendChild(option);
       }
       status.className = items.length ? 'status ok' : 'status bad';
-      status.textContent = items.length ? 'Znaleziono ' + items.length + ' sieci.' : 'Brak sieci. Wpisz SSID recznie.';
+      status.textContent = items.length ? 'Found ' + items.length + ' networks.' : 'No networks. Enter the SSID manually.';
     } catch (error) {
       status.className = 'status bad';
-      status.textContent = 'Skanowanie niedostepne. Wpisz SSID recznie.';
+      status.textContent = 'Scan unavailable. Enter the SSID manually.';
     } finally {
       scanBtn.disabled = false;
     }
@@ -669,7 +669,7 @@ void drawVuMeter(uint32_t now) {
 void drawTitle() {
   auto& display = M5Cardputer.Display;
   display.fillRect(Layout::playerInfoX, 29, Layout::playerInfoWidth, 19, Theme::bg);
-  const String title = tracks.empty() ? String("Brak utworow") : toAscii(tracks[selectedTrack].title);
+  const String title = tracks.empty() ? String("No tracks") : toAscii(tracks[selectedTrack].title);
   display.setFont(kFontBold);
   display.setTextColor(Theme::text, Theme::bg);
   display.setClipRect(Layout::playerInfoX, 30, Layout::playerInfoWidth, 18);
@@ -708,10 +708,10 @@ void drawProgressAndState() {
   const bool playing = mp3 != nullptr && mp3->isRunning();
   if (playing) {
     display.fillTriangle(80, 101, 80, 111, 91, 106, Theme::good);
-    textAt("ODTWARZANIE", 96, 102, Theme::good, Theme::bg, kFontTiny);
+    textAt("PLAYING", 96, 102, Theme::good, Theme::bg, kFontTiny);
   } else {
     display.fillRect(80, 102, 9, 9, Theme::muted);
-    textAt(tracks.empty() ? "BRAK PLIKOW" : "ZATRZYMANO", 96, 102, Theme::muted, Theme::bg, kFontTiny);
+    textAt(tracks.empty() ? "NO FILES" : "STOPPED", 96, 102, Theme::muted, Theme::bg, kFontTiny);
   }
 
   const uint8_t volume = muted ? 0 : speakerVolume;
@@ -760,12 +760,12 @@ void drawFooter(const String& hints) {
 
 void drawFooterCycle() {
   if (tracks.empty()) {
-    drawFooter("R odswiez liste  C ustawienia Wi-Fi");
+    drawFooter("R refresh  C Wi-Fi settings");
     return;
   }
   const bool second = ((millis() / 4000) & 1) != 0;
-  drawFooter(second ? "Fn<> glosnosc  M wycisz  H pomoc"
-                    : "ENTER graj  BS stop  TAB lista");
+  drawFooter(second ? "Fn<> volume  M mute  H help"
+                    : "ENTER play  BS stop  TAB list");
 }
 
 void drawPlayerDynamic() {
@@ -783,7 +783,7 @@ void drawPlayerStatic() {
   drawStatusBar();
   drawFooterCycle();
 
-  textAt("TERAZ GRA", Layout::playerInfoX, 22, Theme::muted, Theme::bg, kFontTiny);
+  textAt("NOW PLAYING", Layout::playerInfoX, 22, Theme::muted, Theme::bg, kFontTiny);
   const String counter = tracks.empty() ? String("0/0")
                                         : String(selectedTrack + 1) + "/" + String(tracks.size());
   textAt(counter, Layout::playerInfoX + Layout::playerInfoWidth - textW(counter, kFontTiny), 22,
@@ -793,10 +793,10 @@ void drawPlayerStatic() {
   if (!tracks.empty()) {
     const String album = tracks[selectedTrack].album;
     textAt(album.length() ? ellipsize(toAscii(album), Layout::playerInfoWidth, kFontTiny)
-                          : String("Biblioteka lokalna"),
+                          : String("Local library"),
            Layout::playerInfoX, 53, Theme::muted, Theme::bg, kFontTiny);
   } else {
-    textAt("Dodaj MP3 do ~/Music", Layout::playerInfoX, 53, Theme::muted, Theme::bg, kFontTiny);
+    textAt("Add MP3s to ~/Music", Layout::playerInfoX, 53, Theme::muted, Theme::bg, kFontTiny);
   }
 
   drawPlayerDynamic();
@@ -811,8 +811,8 @@ void drawList() {
   display.fillScreen(Theme::bg);
   drawStatusBar();
 
-  textAt("PLAYLISTA", 8, 21, Theme::text, Theme::bg, kFontBold);
-  const String counter = String(tracks.size()) + " utworow";
+  textAt("PLAYLIST", 8, 21, Theme::text, Theme::bg, kFontBold);
+  const String counter = String(tracks.size()) + " tracks";
   textAt(counter, Layout::width - 8 - textW(counter, kFontTiny), 24, Theme::muted, Theme::bg, kFontTiny);
 
   constexpr int rows = 4;
@@ -822,9 +822,9 @@ void drawList() {
   if (tracks.empty()) {
     display.fillRoundRect(28, 54, 184, 46, 10, Theme::panel);
     display.drawRoundRect(28, 54, 184, 46, 10, Theme::border);
-    textAt("Brak utworow MP3", 48, 64, Theme::text, Theme::panel, kFontBold);
-    textAt("Wgraj pliki do ~/Music na RPi", 36, 82, Theme::muted, Theme::panel, kFontTiny);
-    drawFooter("R odswiez  BS wroc");
+    textAt("No MP3 tracks", 48, 64, Theme::text, Theme::panel, kFontBold);
+    textAt("Copy files to ~/Music on Pi", 36, 82, Theme::muted, Theme::panel, kFontTiny);
+    drawFooter("R refresh  BS back");
     return;
   }
 
@@ -865,7 +865,7 @@ void drawList() {
            selected ? Theme::panelAlt : Theme::bg, kFontTiny);
   }
 
-  drawFooter("Fn+^v wybor  ENTER graj  BS wroc");
+  drawFooter("Fn+^v select  ENTER play  BS back");
 }
 
 // ---------------------------------------------------------------------------
@@ -876,21 +876,21 @@ void drawHelp() {
   auto& display = M5Cardputer.Display;
   display.fillScreen(Theme::bg);
   drawStatusBar();
-  textAt("STEROWANIE", 8, 21, Theme::text, Theme::bg, kFontBold);
+  textAt("CONTROLS", 8, 21, Theme::text, Theme::bg, kFontBold);
 
   const char* keys[] = {
       "Fn+^ / v", "Fn+< / >", "ENTER", "BACKSPACE", "TAB", "M", "R", "C", "H",
   };
   const char* descriptions[] = {
-      "utwor poprzedni / nastepny",
-      "glosnosc",
-      "odtwarzaj",
-      "zatrzymaj",
-      "playlista",
-      "wycisz",
-      "odswiez liste",
-      "ustawienia Wi-Fi",
-      "ta pomoc",
+      "previous / next track",
+      "volume",
+      "play",
+      "stop",
+      "playlist",
+      "mute",
+      "refresh",
+      "Wi-Fi settings",
+      "help",
   };
 
   constexpr int count = 9;
@@ -899,7 +899,7 @@ void drawHelp() {
     textAt(keys[i], 8, y, Theme::accent, Theme::bg, kFontTiny);
     textAt(descriptions[i], 72, y, Theme::muted, Theme::bg, kFontTiny);
   }
-  drawFooter("dowolny klawisz wraca");
+  drawFooter("any key to return");
 }
 
 void drawError() {
@@ -909,13 +909,13 @@ void drawError() {
 
   display.drawTriangle(24, 38, 42, 70, 6, 70, Theme::warn);
   textAt("!", 22, 48, Theme::bg, Theme::warn, kFontHuge);
-  textAt("BRAK POLACZENIA", 58, 30, Theme::text, Theme::bg, kFontBold);
+  textAt("OFFLINE", 58, 30, Theme::text, Theme::bg, kFontBold);
   drawWrapped(errorDetail, 58, 52, 174, 10, Theme::muted, Theme::bg, kFontTiny);
 
-  textAt("R ponow probe", 58, 92, Theme::accent, Theme::bg, kFontTiny);
-  textAt("C ustawienia Wi-Fi", 58, 103, Theme::accent, Theme::bg, kFontTiny);
-  textAt("H pomoc", 58, 114, Theme::dim, Theme::bg, kFontTiny);
-  drawFooter("R ponow  C ustawienia");
+  textAt("R retry", 58, 92, Theme::accent, Theme::bg, kFontTiny);
+  textAt("C Wi-Fi settings", 58, 103, Theme::accent, Theme::bg, kFontTiny);
+  textAt("H help", 58, 114, Theme::dim, Theme::bg, kFontTiny);
+  drawFooter("R retry  C settings");
 }
 
 void drawConfirmPortal() {
@@ -925,24 +925,24 @@ void drawConfirmPortal() {
 
   display.fillRoundRect(20, 30, 200, 78, 12, Theme::panel);
   display.drawRoundRect(20, 30, 200, 78, 12, Theme::border);
-  textAt("ZMIENIC USTAWIENIA?", 42, 40, Theme::text, Theme::panel, kFontBold);
-  drawWrapped("Cardputer rozlaczy sie z Wi-Fi i uruchomi punkt dostepu Cardputer-Music.", 34, 60, 176, 10,
+  textAt("CHANGE SETTINGS?", 42, 40, Theme::text, Theme::panel, kFontBold);
+  drawWrapped("Disconnect from Wi-Fi and start the Cardputer-Music setup network?", 34, 60, 176, 10,
               Theme::muted, Theme::panel, kFontTiny);
 
   display.fillRoundRect(34, 88, 82, 15, 5, Theme::good);
-  textAt("ENTER = TAK", 47, 91, Theme::bg, Theme::good, kFontTiny);
+  textAt("ENTER = YES", 47, 91, Theme::bg, Theme::good, kFontTiny);
   display.fillRoundRect(130, 88, 74, 15, 5, Theme::panelAlt);
-  textAt("BS = NIE", 148, 91, Theme::text, Theme::panelAlt, kFontTiny);
-  drawFooter("Powrot do odtwarzacza bez zmian");
+  textAt("BS = NO", 148, 91, Theme::text, Theme::panelAlt, kFontTiny);
+  drawFooter("Return without changes");
 }
 
 void drawPortalHeader() {
   auto& display = M5Cardputer.Display;
   display.fillScreen(Theme::bg);
   drawStatusBar();
-  textAt("KONFIGURACJA", 8, 20, Theme::text, Theme::bg, kFontBold);
+  textAt("SETUP", 8, 20, Theme::text, Theme::bg, kFontBold);
 
-  const String clients = String(WiFi.softAPgetStationNum()) + " klientow";
+  const String clients = String(WiFi.softAPgetStationNum()) + " clients";
   textAt(clients, Layout::width - 8 - textW(clients, kFontTiny), 22, Theme::muted, Theme::bg, kFontTiny);
   textAt("AP: Cardputer-Music / musicsetup", 6, 38, Theme::accent, Theme::bg, kFontTiny);
   textAt("http://192.168.4.1", 6, 47, Theme::good, Theme::bg, kFontTiny);
@@ -961,7 +961,7 @@ void drawSetupEditor() {
   auto& display = M5Cardputer.Display;
   drawPortalHeader();
 
-  const char* labels[] = {"SSID", "HASLO", "SERWER", "PORT"};
+  const char* labels[] = {"SSID", "PASS", "SERVER", "PORT"};
   const int rowY[] = {58, 72, 86, 100};
   const int rowHeight = 13;
   display.setTextSize(1);
@@ -990,9 +990,9 @@ void drawSetupEditor() {
     textAt(visible, 66, rowY[field] + 3, selected ? Theme::text : Theme::muted, rowColor, kFontTiny);
   }
 
-  textAt(statusText.isEmpty() ? "Fn+^/v pole  Fn+</> kursor" : statusText, 6, 116,
+  textAt(statusText.isEmpty() ? "Fn+^/v field  Fn+</> cursor" : statusText, 6, 116,
          statusText.isEmpty() ? Theme::dim : Theme::warn, Theme::bg, kFontTiny);
-  textAt("ENTER dalej/zapisz  BS kasuje", 6, 125, Theme::dim, Theme::bg, kFontTiny);
+  textAt("ENTER next/save  BS delete", 6, 125, Theme::dim, Theme::bg, kFontTiny);
 }
 
 void drawConnecting(const String& title, const String& detail) {
@@ -1014,7 +1014,7 @@ void drawConnecting(const String& title, const String& detail) {
   for (int i = 0; i < 4; ++i) {
     display.fillCircle(78 + i * 10, 112, 2, i < dots ? Theme::accent : Theme::dim);
   }
-  drawFooter("Prosze czekac...");
+  drawFooter("Please wait...");
 }
 
 void drawSplashFrame() {
@@ -1025,7 +1025,7 @@ void drawSplashFrame() {
   drawVinyl(42, 55, 28, now);
   textAt("CARDPUTER", 88, 36, Theme::text, Theme::bg, kFontBig);
   textAt("MUSIC", 88, 56, Theme::accent, Theme::bg, kFontHuge);
-  textAt("player dla Raspberry Pi", 90, 88, Theme::muted, Theme::bg, kFontTiny);
+  textAt("Raspberry Pi player", 90, 88, Theme::muted, Theme::bg, kFontTiny);
 
   for (int i = 0; i < 12; ++i) {
     const int height = 3 + static_cast<int>((sinf(now * 0.008f + i * 0.7f) + 1.0f) * 5.0f);
@@ -1057,13 +1057,13 @@ bool refreshTracks() {
   HTTPClient request;
   const String url = baseUrl + "/api/tracks";
   if (!request.begin(url)) {
-    statusText = "Nie mozna polaczyc z serwerem";
+    statusText = "Cannot connect to server";
     return false;
   }
   request.setTimeout(5000);
   const int code = request.GET();
   if (code != HTTP_CODE_OK) {
-    statusText = "Serwer nie odpowiada";
+    statusText = "Server offline";
     request.end();
     return false;
   }
@@ -1072,14 +1072,14 @@ bool refreshTracks() {
   const DeserializationError error = deserializeJson(document, request.getStream());
   request.end();
   if (error || !document.is<JsonArray>()) {
-    statusText = "Niepoprawna playlista";
+    statusText = "Invalid playlist";
     return false;
   }
 
   tracks.clear();
   for (JsonObject item : document.as<JsonArray>()) {
     Track track;
-    track.title = item["title"] | "(bez nazwy)";
+    track.title = item["title"] | "(untitled)";
     track.album = item["album"] | "";
     tracks.push_back(track);
   }
@@ -1115,11 +1115,11 @@ void stopPlayback() {
 
 bool startTrack() {
   if (tracks.empty()) {
-    showToast("Brak utworow MP3", Theme::warn);
+    showToast("No MP3 tracks", Theme::warn);
     return false;
   }
   if (!WiFi.isConnected()) {
-    showToast("Brak polaczenia z Wi-Fi", Theme::bad);
+    showToast("Wi-Fi disconnected", Theme::bad);
     return false;
   }
 
@@ -1134,7 +1134,7 @@ bool startTrack() {
 
   if (!mp3->begin(audioSource, audioOutput)) {
     stopPlayback();
-    showToast("Nie mozna odtworzyc MP3", Theme::bad);
+    showToast("Cannot play MP3", Theme::bad);
     return false;
   }
 
@@ -1142,8 +1142,8 @@ bool startTrack() {
   trackStartedMs = millis();
   ledHueTarget = static_cast<float>(esp_random() % 360);
   lastAmbientHueChange = millis();
-  statusText = "Odtwarzanie";
-  showToast("Odtwarzanie: " + toAscii(tracks[selectedTrack].title), Theme::good);
+  statusText = "Playing";
+  showToast("Playing: " + toAscii(tracks[selectedTrack].title), Theme::good);
   return true;
 }
 
@@ -1163,7 +1163,7 @@ bool connectToNetwork() {
 
   stopPlayback();
   screen = CONNECTING;
-  drawConnecting("LACZENIE Z WI-FI", "Sieć: " + toAscii(wifiSsid) + "\nCzekam na polaczenie...");
+  drawConnecting("CONNECTING TO WI-FI", "Network: " + toAscii(wifiSsid) + "\nWaiting for connection...");
 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
@@ -1173,20 +1173,20 @@ bool connectToNetwork() {
   while (WiFi.status() != WL_CONNECTED && millis() - started < 20000) {
     M5Cardputer.update();
     updateAmbientLed();
-    drawConnecting("LACZENIE Z WI-FI", "Sieć: " + toAscii(wifiSsid) + "\nCzekam na polaczenie...");
+    drawConnecting("CONNECTING TO WI-FI", "Network: " + toAscii(wifiSsid) + "\nWaiting for connection...");
     delay(100);
   }
 
   if (!WiFi.isConnected()) {
-    drawErrorScreen("Nie mozna polaczyc z Wi-Fi \"" + toAscii(wifiSsid) + "\".\nSprawdz nazwe sieci i haslo.");
+    drawErrorScreen("Cannot join Wi-Fi \"" + toAscii(wifiSsid) + "\".\nCheck network name and password.");
     return false;
   }
 
   baseUrl = "http://" + serverHost + ":" + String(serverPort);
-  drawConnecting("POBIERANIE PLAYLISTY", baseUrl + "\nLacze z serwerem MP3...");
+  drawConnecting("LOADING PLAYLIST", baseUrl + "\nConnecting to MP3 server...");
   if (!refreshTracks()) {
-    drawErrorScreen("Serwer muzyki nie odpowiada.\n" + baseUrl +
-                    "\nUruchom serwer na Raspberry Pi i sprawdz adres.");
+    drawErrorScreen("Music server offline.\n" + baseUrl +
+                    "\nStart the Pi server and check its IP.");
     return false;
   }
 
@@ -1194,25 +1194,25 @@ bool connectToNetwork() {
   selectedTrack = tracks.empty() ? 0 : selectedTrack;
   drawPlayerStatic();
   if (tracks.empty()) {
-    showToast("Brak plikow MP3 na serwerze", Theme::warn);
+    showToast("No MP3 files on server", Theme::warn);
   } else {
-    showToast(String(tracks.size()) + " utworow gotowych", Theme::good);
+    showToast(String(tracks.size()) + " tracks ready", Theme::good);
   }
   return true;
 }
 
 void refreshPlaylist() {
   if (WiFi.status() != WL_CONNECTED) {
-    showToast("Brak polaczenia z Wi-Fi", Theme::bad);
+    showToast("Wi-Fi disconnected", Theme::bad);
     return;
   }
-  showToast("Odswiezanie playlisty...", Theme::accent);
+  showToast("Refreshing playlist...", Theme::accent);
   if (refreshTracks()) {
     if (screen == PLAYER) drawPlayerStatic();
     if (screen == TRACK_LIST) drawList();
-    showToast(String(tracks.size()) + " utworow", Theme::good);
+    showToast(String(tracks.size()) + " tracks", Theme::good);
   } else {
-    showToast("Nie mozna pobrac listy", Theme::bad);
+    showToast("Cannot load playlist", Theme::bad);
   }
 }
 
@@ -1257,7 +1257,7 @@ void handlePortalSave() {
   String host = setupServer.arg("host");
   const long port = setupServer.arg("port").toInt();
   if (ssid.isEmpty() || host.isEmpty() || port < 1 || port > 65535) {
-    setupServer.send(400, "text/plain; charset=utf-8", "Niepoprawne dane. Wroc i sprawdz formularz.");
+    setupServer.send(400, "text/plain; charset=utf-8", "Invalid settings. Go back and check the form.");
     return;
   }
   if (password.isEmpty()) password = wifiPassword;
@@ -1280,7 +1280,7 @@ void handlePortalSave() {
                    "<style>body{font:16px system-ui;background:#07131d;color:#e8f4fa;display:grid;"
                    "place-items:center;height:100vh;margin:0}div{text-align:center;padding:28px;"
                    "border:1px solid #244251;border-radius:16px;background:#0e202b}h1{color:#35d4f4}</style>"
-                   "<div><h1>Zapisano</h1><p>Cardputer uruchomi sie ponownie i polaczy z siecia "
+                   "<div><h1>Saved</h1><p>Cardputer will restart and connect to "
                    "<b>" + htmlEscape(wifiSsid) + "</b>.</p></div>");
   delay(900);
   ESP.restart();
@@ -1311,7 +1311,7 @@ void startSetupPortal() {
 bool saveSetupValues() {
   const long parsedPort = serverPortInput.toInt();
   if (wifiSsid.isEmpty() || serverHost.isEmpty() || parsedPort < 1 || parsedPort > 65535) {
-    statusText = "Wpisz SSID, serwer i port";
+    statusText = "Enter SSID, host and port";
     drawSetupEditor();
     return false;
   }
@@ -1323,7 +1323,7 @@ bool saveSetupValues() {
   settings.putUInt("port", serverPort);
   settings.end();
 
-  statusText = "Zapisano. Restart...";
+  statusText = "Saved. Restart...";
   drawSetupEditor();
   delay(800);
   ESP.restart();
@@ -1411,8 +1411,8 @@ void pumpAudio() {
     }
   }
 
-  statusText = "Utwor zakonczony";
-  showToast("Koniec playlisty", Theme::muted);
+  statusText = "Track finished";
+  showToast("End of playlist", Theme::muted);
   if (screen == PLAYER) {
     drawPlayerStatic();
   } else if (screen == TRACK_LIST) {
@@ -1437,11 +1437,11 @@ void toggleMute() {
   if (muted) {
     muted = false;
     speakerVolume = volumeBeforeMute == 0 ? 160 : volumeBeforeMute;
-    showToast("Dzwiek wlaczony", Theme::good);
+    showToast("Sound on", Theme::good);
   } else {
     volumeBeforeMute = speakerVolume;
     muted = true;
-    showToast("Wyciszono", Theme::warn);
+    showToast("Muted", Theme::warn);
   }
   M5Cardputer.Speaker.setVolume(muted ? 0 : speakerVolume);
   volumeOverlayUntil = millis() + 1400;
@@ -1451,8 +1451,8 @@ void toggleMute() {
 void togglePlayback() {
   if (mp3 != nullptr && mp3->isRunning()) {
     stopPlayback();
-    statusText = "Zatrzymano";
-    showToast("Zatrzymano", Theme::muted);
+    statusText = "Stopped";
+    showToast("Stopped", Theme::muted);
   } else {
     startTrack();
   }
@@ -1461,7 +1461,7 @@ void togglePlayback() {
 
 void changeTrack(int delta) {
   if (tracks.empty()) {
-    showToast("Brak utworow MP3", Theme::warn);
+    showToast("No MP3 tracks", Theme::warn);
     if (screen == PLAYER) drawPlayerDynamic();
     return;
   }
@@ -1471,7 +1471,7 @@ void changeTrack(int delta) {
   if (mp3 != nullptr && mp3->isRunning()) {
     startTrack();
   } else {
-    showToast("Wybrano: " + toAscii(tracks[selectedTrack].title), Theme::accent);
+    showToast("Selected: " + toAscii(tracks[selectedTrack].title), Theme::accent);
   }
   if (screen == PLAYER) drawPlayerStatic();
   if (screen == TRACK_LIST) {
@@ -1540,8 +1540,8 @@ void handlePlayerKey(char key) {
     case 'x':
     case 'X':
       stopPlayback();
-      statusText = "Zatrzymano";
-      showToast("Zatrzymano", Theme::muted);
+      statusText = "Stopped";
+      showToast("Stopped", Theme::muted);
       drawPlayerStatic();
       break;
     case 'l':
@@ -1574,8 +1574,8 @@ void handleMainKeys(const Keyboard_Class::KeysState& keys) {
     if (keys.enter) togglePlayback();
     if (keys.del) {
       stopPlayback();
-      statusText = "Zatrzymano";
-      showToast("Zatrzymano", Theme::muted);
+      statusText = "Stopped";
+      showToast("Stopped", Theme::muted);
       drawPlayerStatic();
     }
     return;

@@ -1,47 +1,40 @@
-# Serwer muzyki na Raspberry Pi 4
+# Raspberry Pi MP3 server
 
-Serwer udostępnia pliki `.mp3` z katalogu `~/Music` urządzeniom w tej samej sieci lokalnej. Nie wymaga dodatkowych bibliotek Pythona. Pod `http://ADRES_PI:8080/` działa też prosta strona z odtwarzaczem, wyszukiwarką i listą utworów.
+The server scans `~/Music` recursively and serves MP3 files, a searchable browser player and a JSON playlist. It uses the Python standard library. Use a trusted LAN only. The server has no authentication. Do not forward port 8080 to the internet.
 
-## Instalacja na Raspberry Pi OS
+## Install on Raspberry Pi OS
 
-1. Skopiuj folder `server` na Raspberry Pi. Z komputera z Windows możesz użyć PowerShell (podmień login i adres Pi):
+From the repository root on your computer, replace USER and PI_ADDRESS with the Raspberry Pi username and address.
 
-   ```powershell
-   scp -r .\server USER@ADRES_PI:~/cardputer-project
-   ```
+```sh
+scp -r server USER@PI_ADDRESS:~/cardputer-project
+ssh USER@PI_ADDRESS
+```
 
-2. Połącz się przez SSH i zainstaluj usługę, która uruchamia serwer automatycznie po starcie Pi:
+On the Pi, install the service and check its status.
 
-   ```sh
-   ssh USER@ADRES_PI
-   bash ~/cardputer-project/install-on-rpi.sh
-   ```
+```sh
+bash ~/cardputer-project/install-on-rpi.sh
+sudo systemctl status cardputer-music.service
+```
 
-3. Skopiuj swoje MP3 do katalogu `~/Music`. Przykład z komputera:
+The installer enables automatic startup and prints the IP addresses. Choose the address reachable from the Cardputer Wi-Fi network. Copy your files from your computer with `scp song.mp3 USER@PI_ADDRESS:~/Music/`.
 
-   ```powershell
-   scp .\piosenka.mp3 USER@ADRES_PI:~/Music/
-   ```
+## Run manually
 
-Instalator wypisze adresy IP Raspberry Pi. Zapisz adres z tej samej sieci Wi-Fi co Cardputer.
-
-## Ręczne uruchomienie
+Instead of installing the service, run this command from the server directory.
 
 ```sh
 python3 music_server.py --directory ~/Music --host 0.0.0.0 --port 8080
 ```
 
-Po instalacji sprawdź status usługi:
+## HTTP endpoints
 
-```sh
-sudo systemctl status cardputer-music.service
-```
+Open `http://PI_ADDRESS:8080/` in a browser.
 
-## API i strona
-
-- `GET http://ADRES_PI:8080/` — odtwarzacz w przeglądarce (wyszukiwarka + audio HTML5),
-- `GET http://ADRES_PI:8080/api/health` — stan serwera,
-- `GET http://ADRES_PI:8080/api/tracks` — lista utworów MP3,
-- `GET http://ADRES_PI:8080/api/track?id=0` — strumień pierwszego utworu.
-
-Strumień obsługuje nagłówek `Range`, więc przeglądarka może przewijać utwory, a player radzi sobie z ponownym połączeniem. Serwer nie ma logowania. Używaj go w zaufanej sieci lokalnej i nie przekierowuj portu 8080 z routera do Internetu.
+| Request | Response |
+| --- | --- |
+| GET / | Browser player with search |
+| GET /api/health | Server status |
+| GET /api/tracks | MP3 playlist |
+| GET /api/track?id=0 | First track with HTTP Range support for seeking |

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,9 +7,9 @@
     <meta name="theme-color" content="#07131d" />
     <meta
       name="description"
-      content="Instalator Cardputer Music — odtwarzacz MP3 na M5Stack Cardputer ADV z serwerem na Raspberry Pi."
+      content="Install Cardputer Music on an M5Stack Cardputer ADV and stream MP3 files from your Raspberry Pi."
     />
-    <title>Cardputer Music — instalator firmware</title>
+    <title>Cardputer Music — Firmware Installer</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2307131d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%2335d4f4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2307131d'/%3E%3C/svg%3E"
@@ -601,28 +601,28 @@
       <main>
         <section class="hero" style="margin-top: 0">
           <div>
-            <span class="eyebrow">Instalator firmware</span>
-            <h1>Twoja muzyka<br />w kieszeni. <em>Bez kabla.</em></h1>
+            <span class="eyebrow">Firmware installer</span>
+            <h1>Your music.<br /><em>In your pocket.</em></h1>
             <p class="lead">
-              Wgraj odtwarzacz MP3 na Cardputera i streamuj bibliotekę z Raspberry Pi przez lokalne Wi-Fi.
-              Pełny ekran: animowana playlista, VU-meter, losowe podświetlenie RGB, sterowanie z klawiatury
-              i konfiguracja przez telefon.
+              Stream MP3 files from your Raspberry Pi over local Wi-Fi.
+              Browse your playlist, watch the VU meter and enjoy sound-reactive RGB lighting.
+              Set up the player with your phone or the built-in keyboard.
             </p>
 
             <div class="install-card">
               <esp-web-install-button manifest="manifest.json">
-                <button slot="activate">Zainstaluj Cardputer Music</button>
-                <span slot="unsupported">Otwórz tę stronę w aktualnym Chrome lub Edge.</span>
-                <span slot="not-allowed">Przeglądarka wymaga bezpiecznej strony HTTPS.</span>
+                <button slot="activate">Install Cardputer Music</button>
+                <span slot="unsupported">Open this page in a recent version of Chrome or Edge.</span>
+                <span slot="not-allowed">Open this page over HTTPS to access the serial port.</span>
               </esp-web-install-button>
               <p>
-                Podłącz Cardputera przewodem USB-C <b>obsługującym dane</b>, wybierz port w oknie
-                przeglądarki i poczekaj na zakończenie zapisu.
+                Connect your Cardputer with a <b>USB-C data cable</b>. Select its serial port
+                in the browser and keep it connected until installation finishes.
               </p>
               <div class="badges">
                 <span>Chrome / Edge</span>
                 <span>Web Serial</span>
-                <span>bez PlatformIO</span>
+                <span>No PlatformIO required</span>
                 <span>RGB LED</span>
                 <span>ESP32-S3 · 8 MB</span>
               </div>
@@ -630,7 +630,7 @@
 
             <div class="note" style="margin-top: 14px">
               <span aria-hidden="true">ⓘ</span>
-              <span>Instalacja zastępuje dotychczasowy firmware. Ustawienia Wi-Fi są przechowywane na urządzeniu i nie są częścią publicznego obrazu.</span>
+              <span>Installation replaces your firmware. Back up your device before erasing it. The public image contains no Wi-Fi credentials.</span>
             </div>
           </div>
 
@@ -644,16 +644,16 @@
                 <div class="scr-body">
                   <div class="vinyl"></div>
                   <div class="info">
-                    <div class="row1"><span>TERAZ GRA</span><b>01/12</b></div>
+                    <div class="row1"><span>NOW PLAYING</span><b>01/12</b></div>
                     <div class="title">Midnight City</div>
                     <div class="album">Random Access Memories</div>
                     <div class="progress"><i></i></div>
                     <div class="times"><span>01:24</span><span>42%</span></div>
-                    <div class="state"><span class="tri"></span><span>ODTWARZANIE</span><span class="meter"></span></div>
+                    <div class="state"><span class="tri"></span><span>PLAYING</span><span class="meter"></span></div>
                   </div>
                 </div>
                 <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="hints">H pomoc&nbsp;&nbsp; TAB lista&nbsp;&nbsp; Fn&lt;&gt; glosnosc</div>
+                <div class="hints">H help&nbsp;&nbsp; TAB list&nbsp;&nbsp; Fn&lt;&gt; volume</div>
               </div>
               <div class="keys"></div>
             </div>
@@ -661,100 +661,100 @@
         </section>
 
         <section>
-          <h2>Od zera do pierwszego utworu</h2>
-          <p class="section-lead">Trzy kroki, około dwóch minut — bez kompilowania i bez instalowania sterowników.</p>
+          <h2>Play your first track</h2>
+          <p class="section-lead">Set up the player in three steps without compiling firmware.</p>
           <div class="steps">
             <div class="step">
               <div class="num">1</div>
-              <h3>Wgraj firmware</h3>
-              <p>Użyj przycisku powyżej w Chrome lub Edge. Po zapisie urządzenie uruchomi się ponownie.</p>
+              <h3>Install firmware</h3>
+              <p>Use the install button above in Chrome or Edge. The device restarts after flashing.</p>
             </div>
             <div class="step">
               <div class="num">2</div>
-              <h3>Podaj Wi-Fi i serwer</h3>
+              <h3>Configure Wi-Fi and the server</h3>
               <p>
-                Połącz się z siecią <code>Cardputer-Music</code> (hasło <code>musicsetup</code>) i otwórz
-                <code>http://192.168.4.1</code>. Możesz też wpisać dane na klawiaturze Cardputera.
+                Join <code>Cardputer-Music</code> with the password <code>musicsetup</code> and open
+                <code>http://192.168.4.1</code>. You can also use the Cardputer keyboard.
               </p>
             </div>
             <div class="step">
               <div class="num">3</div>
-              <h3>Słuchaj</h3>
+              <h3>Listen</h3>
               <p>
-                Uruchom <code>music_server.py</code> na Raspberry Pi, wrzuć MP3 do <code>~/Music</code> i wciśnij
-                <kbd>Enter</kbd> na Cardputerze.
+                Run <code>music_server.py</code> on your Raspberry Pi, add MP3 files to <code>~/Music</code> and press
+                <kbd>Enter</kbd> on the Cardputer.
               </p>
             </div>
           </div>
         </section>
 
         <section>
-          <h2>Sterowanie</h2>
-          <p class="section-lead">Wszystko z 56-klawiszowej klawiatury. Podpowiedzi są też na ekranie.</p>
+          <h2>Controls</h2>
+          <p class="section-lead">Use the built-in keyboard. Press H for on-screen help.</p>
           <div class="controls">
-            <div class="control"><kbd>Enter</kbd><span>odtwarzaj / zatrzymaj</span></div>
-            <div class="control"><kbd>Bksp</kbd><span>zatrzymaj</span></div>
-            <div class="control"><kbd>Tab</kbd><span>playlista</span></div>
-            <div class="control"><kbd>Fn ↑↓</kbd><span>poprzedni / następny</span></div>
-            <div class="control"><kbd>Fn ←→</kbd><span>głośność</span></div>
-            <div class="control"><kbd>M</kbd><span>wycisz</span></div>
-            <div class="control"><kbd>R</kbd><span>odśwież playlistę</span></div>
-            <div class="control"><kbd>C</kbd><span>ustawienia Wi-Fi</span></div>
-            <div class="control"><kbd>H</kbd><span>pomoc na ekranie</span></div>
+            <div class="control"><kbd>Enter</kbd><span>play / stop</span></div>
+            <div class="control"><kbd>Bksp</kbd><span>stop</span></div>
+            <div class="control"><kbd>Tab</kbd><span>playlist</span></div>
+            <div class="control"><kbd>Fn ↑↓</kbd><span>previous / next</span></div>
+            <div class="control"><kbd>Fn ←→</kbd><span>volume</span></div>
+            <div class="control"><kbd>M</kbd><span>mute</span></div>
+            <div class="control"><kbd>R</kbd><span>refresh playlist</span></div>
+            <div class="control"><kbd>C</kbd><span>Wi-Fi settings</span></div>
+            <div class="control"><kbd>H</kbd><span>on-screen help</span></div>
           </div>
         </section>
 
         <section>
-          <h2>Serwer na Raspberry Pi</h2>
+          <h2>Raspberry Pi server</h2>
           <p class="section-lead">
-            Serwer nie wymaga dodatkowych pakietów Pythona. Ma też własną stronę z odtwarzaczem w przeglądarce.
+            The server includes a browser player and uses only the Python standard library.
           </p>
           <div class="note">
             <span aria-hidden="true">⌘</span>
             <span>
-              <b>Instalacja:</b> skopiuj katalog <code>server</code> na Pi i uruchom
-              <code>bash install-on-rpi.sh</code>. Usługa <code>cardputer-music</code> wystartuje automatycznie.
-              MP3 wrzucaj do <code>~/Music</code>.
+              Copy the <code>server</code> folder to the Pi. From that folder, run
+              <code>bash install-on-rpi.sh</code>. The <code>cardputer-music</code> service starts automatically.
+              Copy your MP3 files to <code>~/Music</code>.
             </span>
           </div>
         </section>
 
         <section>
-          <h2>Problemy?</h2>
+          <h2>Troubleshooting</h2>
           <details>
-            <summary>Przeglądarka nie widzi Cardputera</summary>
+            <summary>The browser cannot find my Cardputer</summary>
             <p>
-              Najczęstsza przyczyna to przewód USB-C tylko do ładowania. Podmień kabel na taki, który przesyła dane,
-              i sprawdź, czy urządzenie pojawia się w menedżerze urządzeń / jako port COM.
+              Try a USB-C cable that supports data transfer.
+              Check whether your operating system lists the device as a serial port.
             </p>
           </details>
           <details>
-            <summary>Po instalacji nie ma sieci Cardputer-Music</summary>
+            <summary>The Cardputer-Music network is missing</summary>
             <p>
-              Punkt dostępu uruchamia się tylko wtedy, gdy urządzenie nie ma zapisanych danych Wi-Fi lub nie może
-              ich użyć. Włącz ponownie Cardputera, a jeśli problem wraca — wgraj obraz jeszcze raz i podaj dane
-              w formularzu.
+              The setup network starts when the device needs Wi-Fi settings.
+              Press <kbd>C</kbd> and confirm with <kbd>Enter</kbd>
+              to reopen setup.
             </p>
           </details>
           <details>
-            <summary>Gra, ale nie ma dźwięku</summary>
+            <summary>Playback starts but I hear nothing</summary>
             <p>
-              Sprawdź głośność klawiszami <kbd>Fn ←→</kbd> i czy nie jest włączone wyciszenie (<kbd>M</kbd>).
-              Upewnij się też, że serwer odpowiada pod adresem widocznym na ekranie błędu.
+              Press <kbd>Fn ←→</kbd> to adjust volume and <kbd>M</kbd> to toggle mute.
+              Check that the player can reach the server.
             </p>
           </details>
           <details>
-            <summary>Serwer nie odpowiada</summary>
+            <summary>The server is offline</summary>
             <p>
-              Otwórz <code>http://ADRES_PI:8080/api/health</code> na telefonie w tej samej sieci. Jeśli strona nie
-              działa, sprawdź usługę: <code>sudo systemctl status cardputer-music</code>.
+              Open <code>http://PI_ADDRESS:8080/api/health</code> on the same network. Replace PI_ADDRESS with the IP address of your Pi.
+              If the page fails to load, run <code>sudo systemctl status cardputer-music</code> on the Pi.
             </p>
           </details>
         </section>
       </main>
 
       <footer>
-        <span>Cardputer Music <b>1.1.0</b> · nieoficjalny projekt hobbystyczny</span>
+        <span>Cardputer Music <b>1.1.1</b> · Independent community project</span>
         <span>ESP Web Tools · GitHub Pages</span>
       </footer>
     </div>

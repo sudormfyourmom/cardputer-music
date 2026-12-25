@@ -63,7 +63,7 @@ PlatformIO's `espressif32` platform has no dedicated `cardputer` board
 entry. The standard approach (used by M5Stack's own examples and the
 community) is to build on the generic `esp32-s3-devkitc-1` board and
 override flash size / PSRAM / USB flags manually. See
-`firmware/hello-world/platformio.ini`.
+`firmware/cardputer-music/platformio.ini`.
 
 ## Sources
 
